@@ -1,0 +1,299 @@
+name: Auto Release on Main
+
+on:
+  push:
+    branches: ["main"]
+    tags-ignore: ["*"]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: auto-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          
+      - name: Install GitHub CLI if needed
+        run: |
+          if ! command -v gh &> /dev/null; then
+            sudo apt-get update
+            sudo apt-get install gh
+          fi
+          gh --version
+          
+      - name: Ensure not fork and is main branch
+        run: |
+          if [ "${{ github.event.repository.fork }}" = "true" ]; then
+            echo "Skipping: Running on fork"
+            exit 0
+          fi
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            echo "Skipping: Not on main branch"
+            exit 0
+          fi
+          
+      - name: Get latest tag or default
+        id: get_tag
+        run: |
+          LATEST_TAG=$(git tag -l "v*.*.*" --sort=-version:refname | head -n1)
+          if [ -z "$LATEST_TAG" ]; then
+            LATEST_TAG="v0.1.0"
+            echo "No existing tags, using default: $LATEST_TAG"
+            echo "tag_exists=false" >> $GITHUB_OUTPUT
+          else
+            echo "Latest tag found: $LATEST_TAG"
+            echo "tag_exists=true" >> $GITHUB_OUTPUT
+          fi
+          echo "latest_tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          
+      - name: Collect commits since last tag
+        id: commits
+        run: |
+          LATEST_TAG="${{ steps.get_tag.outputs.latest_tag }}"
+          TAG_EXISTS="${{ steps.get_tag.outputs.tag_exists }}"
+          
+          if [ "$TAG_EXISTS" = "true" ]; then
+            COMMITS=$(git log ${LATEST_TAG}..HEAD --oneline --no-merges)
+          else
+            COMMITS=$(git log HEAD --oneline --no-merges)
+          fi
+          
+          if [ -z "$COMMITS" ]; then
+            echo "No commits since last tag, exiting successfully"
+            echo "has_commits=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "has_commits=true" >> $GITHUB_OUTPUT
+          echo "commits<<EOF" >> $GITHUB_OUTPUT
+          echo "$COMMITS" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+      - name: Classify commits and determine bump
+        id: bump
+        if: steps.commits.outputs.has_commits == 'true'
+        run: |
+          LATEST_TAG="${{ steps.get_tag.outputs.latest_tag }}"
+          TAG_EXISTS="${{ steps.get_tag.outputs.tag_exists }}"
+          
+          if [ "$TAG_EXISTS" = "true" ]; then
+            COMMIT_MSGS=$(git log ${LATEST_TAG}..HEAD --format="%s")
+            COMMIT_BODIES=$(git log ${LATEST_TAG}..HEAD --format="%b")
+          else
+            COMMIT_MSGS=$(git log HEAD --format="%s")
+            COMMIT_BODIES=$(git log HEAD --format="%b")
+          fi
+          
+          HAS_BREAKING=false
+          HAS_FEAT=false
+          HAS_FIX=false
+          
+          # Check for breaking changes in commit messages (conventional commits with !)
+          if echo "$COMMIT_MSGS" | grep -qE "(^[^:]*!:|^[^(]*\([^)]*\)!:)"; then
+            HAS_BREAKING=true
+          fi
+          
+          # Check for BREAKING CHANGE in commit bodies
+          if echo "$COMMIT_BODIES" | grep -q "BREAKING CHANGE"; then
+            HAS_BREAKING=true
+          fi
+          
+          # Check for features
+          if echo "$COMMIT_MSGS" | grep -qE "^feat(\(.*\))?:"; then
+            HAS_FEAT=true
+          fi
+          
+          # Check for fixes
+          if echo "$COMMIT_MSGS" | grep -qE "^fix(\(.*\))?:"; then
+            HAS_FIX=true
+          fi
+          
+          # Determine bump type - breaking takes precedence
+          if [ "$HAS_BREAKING" = true ]; then
+            BUMP_TYPE="major"
+          elif [ "$HAS_FEAT" = true ]; then
+            BUMP_TYPE="minor"
+          else
+            BUMP_TYPE="patch"
+          fi
+          
+          echo "bump_type=$BUMP_TYPE" >> $GITHUB_OUTPUT
+          echo "Determined bump type: $BUMP_TYPE"
+          
+      - name: Calculate new version
+        id: version
+        if: steps.commits.outputs.has_commits == 'true'
+        run: |
+          LATEST_TAG="${{ steps.get_tag.outputs.latest_tag }}"
+          BUMP_TYPE="${{ steps.bump.outputs.bump_type }}"
+          
+          # Remove 'v' prefix and split version
+          VERSION=${LATEST_TAG#v}
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+          
+          # Bump version based on type
+          case $BUMP_TYPE in
+            major)
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+              ;;
+            minor)
+              MINOR=$((MINOR + 1))
+              PATCH=0
+              ;;
+            patch)
+              PATCH=$((PATCH + 1))
+              ;;
+          esac
+          
+          NEW_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
+          echo "NEW_TAG=$NEW_VERSION" >> $GITHUB_ENV
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "New version will be: $NEW_VERSION"
+          
+          # Check if this version already exists
+          if git rev-parse "$NEW_VERSION" >/dev/null 2>&1; then
+            echo "ERROR: Tag $NEW_VERSION already exists"
+            exit 1
+          fi
+          
+      - name: Build changelog
+        id: changelog
+        if: steps.commits.outputs.has_commits == 'true'
+        run: |
+          LATEST_TAG="${{ steps.get_tag.outputs.latest_tag }}"
+          TAG_EXISTS="${{ steps.get_tag.outputs.tag_exists }}"
+          NEW_VERSION="${{ steps.version.outputs.new_version }}"
+          
+          if [ "$TAG_EXISTS" = "true" ]; then
+            COMMITS=$(git log ${LATEST_TAG}..HEAD --oneline --no-merges)
+          else
+            COMMITS=$(git log HEAD --oneline --no-merges)
+          fi
+          
+          # Create changelog file
+          CHANGELOG_FILE="changelog.md"
+          echo "## Changelog" > $CHANGELOG_FILE
+          echo "" >> $CHANGELOG_FILE
+          
+          # Separate commits by type
+          BREAKING_COMMITS=""
+          FEAT_COMMITS=""
+          FIX_COMMITS=""
+          OTHER_COMMITS=""
+          
+          while IFS= read -r commit; do
+            if [ -n "$commit" ]; then
+              # Extract commit message (everything after first space)
+              COMMIT_MSG=$(echo "$commit" | cut -d' ' -f2-)
+              
+              # Check commit type
+              if echo "$COMMIT_MSG" | grep -qE "(BREAKING CHANGE|^[^:]*!:|^[^(]*\([^)]*\)!:)"; then
+                BREAKING_COMMITS="$BREAKING_COMMITS$commit"$'\n'
+              elif echo "$COMMIT_MSG" | grep -qE "^feat(\(.*\))?:"; then
+                FEAT_COMMITS="$FEAT_COMMITS$commit"$'\n'
+              elif echo "$COMMIT_MSG" | grep -qE "^fix(\(.*\))?:"; then
+                FIX_COMMITS="$FIX_COMMITS$commit"$'\n'
+              else
+                OTHER_COMMITS="$OTHER_COMMITS$commit"$'\n'
+              fi
+            fi
+          done <<< "$COMMITS"
+          
+          # Add sections only if they have content
+          if [ -n "$BREAKING_COMMITS" ]; then
+            echo "### 💥 Breaking Changes" >> $CHANGELOG_FILE
+            echo "$BREAKING_COMMITS" | while IFS= read -r line; do
+              if [ -n "$line" ]; then
+                echo "- $line" >> $CHANGELOG_FILE
+              fi
+            done
+            echo "" >> $CHANGELOG_FILE
+          fi
+          
+          if [ -n "$FEAT_COMMITS" ]; then
+            echo "### ✨ Features" >> $CHANGELOG_FILE
+            echo "$FEAT_COMMITS" | while IFS= read -r line; do
+              if [ -n "$line" ]; then
+                echo "- $line" >> $CHANGELOG_FILE
+              fi
+            done
+            echo "" >> $CHANGELOG_FILE
+          fi
+          
+          if [ -n "$FIX_COMMITS" ]; then
+            echo "### 🐛 Fixes" >> $CHANGELOG_FILE
+            echo "$FIX_COMMITS" | while IFS= read -r line; do
+              if [ -n "$line" ]; then
+                echo "- $line" >> $CHANGELOG_FILE
+              fi
+            done
+            echo "" >> $CHANGELOG_FILE
+          fi
+          
+          if [ -n "$OTHER_COMMITS" ]; then
+            echo "### 🔧 Other Changes" >> $CHANGELOG_FILE
+            echo "$OTHER_COMMITS" | while IFS= read -r line; do
+              if [ -n "$line" ]; then
+                echo "- $line" >> $CHANGELOG_FILE
+              fi
+            done
+            echo "" >> $CHANGELOG_FILE
+          fi
+          
+          # Add compare link
+          if [ "$TAG_EXISTS" = "true" ]; then
+            echo "**Compare**: [$LATEST_TAG...$NEW_VERSION](https://github.com/${{ github.repository }}/compare/$LATEST_TAG...$NEW_VERSION)" >> $CHANGELOG_FILE
+          fi
+          
+          echo "changelog_file=$CHANGELOG_FILE" >> $GITHUB_OUTPUT
+          
+      - name: Create annotated tag locally
+        if: steps.commits.outputs.has_commits == 'true'
+        run: |
+          NEW_VERSION="${{ steps.version.outputs.new_version }}"
+          git tag -a "$NEW_VERSION" -m "Release $NEW_VERSION"
+          echo "Created tag: $NEW_VERSION"
+          
+      - name: Push tag to origin
+        if: steps.commits.outputs.has_commits == 'true'
+        run: |
+          NEW_VERSION="${{ steps.version.outputs.new_version }}"
+          git push origin "$NEW_VERSION"
+          echo "Pushed tag: $NEW_VERSION"
+          
+      - name: Create GitHub Release
+        if: steps.commits.outputs.has_commits == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NEW_VERSION="${{ steps.version.outputs.new_version }}"
+          CHANGELOG_FILE="${{ steps.changelog.outputs.changelog_file }}"
+          
+          gh release create "$NEW_VERSION" \
+            --title "$NEW_VERSION" \
+            --notes-file "$CHANGELOG_FILE"
+            
+          echo "Created release: $NEW_VERSION"
+          
+      - name: Print created version
+        if: steps.commits.outputs.has_commits == 'true'
+        run: |
+          NEW_VERSION="${{ steps.version.outputs.new_version }}"
+          echo "✅ Successfully created release: $NEW_VERSION"
