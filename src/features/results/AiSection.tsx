@@ -1,13 +1,13 @@
+import type { Career } from '../../domain/types'
 import { CareerContent } from './CareerContent'
 import { useCareerContent } from './useCareerContent'
 
 interface AiSectionProps {
-  careerTitle: string
-  name: string
+  career: Career
 }
 
-export function AiSection({ careerTitle, name }: AiSectionProps) {
-  const ai = useCareerContent(careerTitle, name)
+export function AiSection({ career }: AiSectionProps) {
+  const ai = useCareerContent(career)
 
   return (
     <div className="gemini-section">
