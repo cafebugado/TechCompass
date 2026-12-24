@@ -1,35 +1,36 @@
 import { useState } from 'react'
-import { requestCareerContent, type ContentKind } from './career-content'
+import type { Career } from '../../domain/types'
+import {
+  requestCareerContent,
+  type ContentError,
+  type ContentKind,
+} from './career-content'
 
 export type ContentState =
   | { status: 'loading' }
   | { status: 'success'; markdown: string }
-  | { status: 'error' }
+  | { status: 'error'; error: ContentError }
 
-export function useCareerContent(careerTitle: string, name: string) {
+export function useCareerContent(career: Career) {
   const [active, setActive] = useState<ContentKind | null>(null)
   const [contents, setContents] = useState<
     Partial<Record<ContentKind, ContentState>>
   >({})
 
-  function load(kind: ContentKind) {
+  async function load(kind: ContentKind) {
     setContents((current) => ({ ...current, [kind]: { status: 'loading' } }))
-    requestCareerContent(kind, careerTitle, name).then(
-      (markdown) =>
-        setContents((current) => ({
-          ...current,
-          [kind]: { status: 'success', markdown },
-        })),
-      () =>
-        setContents((current) => ({ ...current, [kind]: { status: 'error' } })),
-    )
+    const result = await requestCareerContent(kind, career)
+    const state: ContentState = result.ok
+      ? { status: 'success', markdown: result.markdown }
+      : { status: 'error', error: result.error }
+    setContents((current) => ({ ...current, [kind]: state }))
   }
 
   /** Mostra o conteúdo; só pede à IA se ainda não houver um gerado. */
   function show(kind: ContentKind) {
     setActive(kind)
     const current = contents[kind]
-    if (!current || current.status === 'error') load(kind)
+    if (!current || current.status === 'error') void load(kind)
   }
 
   return {
@@ -38,7 +39,7 @@ export function useCareerContent(careerTitle: string, name: string) {
     isLoading: Object.values(contents).some((c) => c.status === 'loading'),
     show,
     retry: () => {
-      if (active) load(active)
+      if (active) void load(active)
     },
   }
 }

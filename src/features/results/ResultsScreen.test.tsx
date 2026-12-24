@@ -15,26 +15,31 @@ const ranking: RankedCareer[] = [
   { career: 'gamedev', score: -2 },
 ]
 
-const gemini = (text: string) =>
-  Response.json({ candidates: [{ content: { parts: [{ text }] } }] })
+const content = (markdown: string) => Response.json({ markdown })
 
 const fetchMock = vi.fn<typeof fetch>()
 
-function renderResults(rank = ranking) {
+function renderResults(rank = ranking, profileName: string | null = null) {
   render(
-    <ResultsScreen ranking={rank} profileName={null} onRestart={vi.fn()} />,
+    <ResultsScreen
+      ranking={rank}
+      profileName={profileName}
+      onRestart={vi.fn()}
+    />,
   )
   return userEvent.setup()
 }
 
+const planButton = () =>
+  screen.getByRole('button', { name: /Plano de Estudos/ })
+const dayButton = () => screen.getByRole('button', { name: /Dia de Trabalho/ })
+
 describe('ResultsScreen', () => {
   beforeEach(() => {
-    vi.stubEnv('VITE_GEMINI_API_KEY', 'chave-de-teste')
     vi.stubGlobal('fetch', fetchMock)
   })
 
   afterEach(() => {
-    vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     fetchMock.mockReset()
   })
@@ -65,10 +70,10 @@ describe('ResultsScreen', () => {
   })
 
   it('renderiza o texto da IA como Markdown e identificado', async () => {
-    fetchMock.mockResolvedValueOnce(gemini('### Passo 1\n\n- Aprenda SQL'))
+    fetchMock.mockResolvedValueOnce(content('### Passo 1\n\n- Aprenda SQL'))
     const user = renderResults()
 
-    await user.click(screen.getByRole('button', { name: /Plano de Estudos/ }))
+    await user.click(planButton())
 
     expect(
       await screen.findByRole('heading', { name: 'Passo 1' }),
@@ -81,12 +86,11 @@ describe('ResultsScreen', () => {
     const onerror = vi.fn()
     vi.stubGlobal('xss', onerror)
     fetchMock.mockResolvedValueOnce(
-      gemini('Olá <img src="x" onerror="xss()"> <script>xss()</script>'),
+      content('Olá <img src="x" onerror="xss()"> <script>xss()</script>'),
     )
     const user = renderResults()
 
-    await user.click(screen.getByRole('button', { name: /Plano de Estudos/ }))
-    await screen.findByText(/gerado por IA/)
+    await user.click(planButton())
     await screen.findByText(/Olá/)
 
     expect(document.querySelector('.content-text img')).toBeNull()
@@ -96,11 +100,11 @@ describe('ResultsScreen', () => {
 
   it('mostra erro só na seção de IA e permite tentar de novo', async () => {
     fetchMock
-      .mockResolvedValueOnce(new Response(null, { status: 500 }))
-      .mockResolvedValueOnce(gemini('Um dia de trabalho.'))
+      .mockResolvedValueOnce(Response.json({ error: 'x' }, { status: 502 }))
+      .mockResolvedValueOnce(content('Um dia de trabalho.'))
     const user = renderResults()
 
-    await user.click(screen.getByRole('button', { name: /Dia de Trabalho/ }))
+    await user.click(dayButton())
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível gerar',
     )
@@ -113,29 +117,59 @@ describe('ResultsScreen', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('mostra erro sem chamar a rede quando a IA não está configurada', async () => {
-    vi.stubEnv('VITE_GEMINI_API_KEY', '')
+  it.each([
+    [503, /não está disponível/],
+    [404, /não está disponível/],
+    [429, /muitos pedidos/],
+    [504, /Não foi possível gerar/],
+  ])('explica o erro %i da IA sem mostrar o código', async (status, text) => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'x' }, { status }))
     const user = renderResults()
 
-    await user.click(screen.getByRole('button', { name: /Plano de Estudos/ }))
+    await user.click(planButton())
 
-    expect(await screen.findByRole('alert')).toBeVisible()
-    expect(fetchMock).not.toHaveBeenCalled()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(text)
+    expect(alert).not.toHaveTextContent(String(status))
+  })
+
+  it('trata falha de rede como erro da seção de IA', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const user = renderResults()
+
+    await user.click(planButton())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível gerar',
+    )
+  })
+
+  it('envia só o tipo e a área, sem o nome da pessoa', async () => {
+    fetchMock.mockResolvedValueOnce(content('ok'))
+    const user = renderResults(ranking, 'Maria')
+
+    await user.click(dayButton())
+    await screen.findByText('ok')
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('/api/career-content')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      kind: 'day-in-life',
+      career: 'data',
+    })
   })
 
   it('não pede de novo o conteúdo já gerado ao alternar', async () => {
     fetchMock
-      .mockResolvedValueOnce(gemini('Plano gerado.'))
-      .mockResolvedValueOnce(gemini('Dia gerado.'))
+      .mockResolvedValueOnce(content('Plano gerado.'))
+      .mockResolvedValueOnce(content('Dia gerado.'))
     const user = renderResults()
-    const plan = screen.getByRole('button', { name: /Plano de Estudos/ })
-    const day = screen.getByRole('button', { name: /Dia de Trabalho/ })
 
-    await user.click(plan)
+    await user.click(planButton())
     await screen.findByText('Plano gerado.')
-    await user.click(day)
+    await user.click(dayButton())
     await screen.findByText('Dia gerado.')
-    await user.click(plan)
+    await user.click(planButton())
 
     expect(await screen.findByText('Plano gerado.')).toBeVisible()
     expect(fetchMock).toHaveBeenCalledTimes(2)

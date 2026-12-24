@@ -64,10 +64,7 @@ export function ResultsScreen({
           avaliação profissional.
         </p>
 
-        <AiSection
-          careerTitle={result.title}
-          name={profileName ?? 'Visitante'}
-        />
+        <AiSection career={first.career} />
 
         <button type="button" onClick={onRestart} className="restart-btn">
           Refazer o Teste

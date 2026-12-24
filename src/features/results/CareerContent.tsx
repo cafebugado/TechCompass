@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import type { ContentKind } from './career-content'
+import type { ContentError, ContentKind } from './career-content'
 import type { ContentState } from './useCareerContent'
 
 // Carregado só quando há texto da IA, fora do JavaScript inicial.
@@ -8,6 +8,13 @@ const Markdown = lazy(() => import('react-markdown'))
 const LOADING_TEXT: Record<ContentKind, string> = {
   'study-plan': 'Gerando seu plano de estudos com Gemini...',
   'day-in-life': 'Imaginando um dia na sua futura carreira com Gemini...',
+}
+
+const ERROR_TEXT: Record<ContentError, string> = {
+  busy: 'A IA recebeu muitos pedidos agora. Tente de novo em alguns minutos.',
+  unavailable:
+    'A IA não está disponível no momento. O resultado do teste continua valendo.',
+  failed: 'Não foi possível gerar este conteúdo agora.',
 }
 
 interface CareerContentProps {
@@ -27,7 +34,7 @@ export function CareerContent({ kind, state, onRetry }: CareerContentProps) {
 
       {state.status === 'error' && (
         <div className="content-error" role="alert">
-          <p>Não foi possível gerar este conteúdo agora.</p>
+          <p>{ERROR_TEXT[state.error]}</p>
           <button type="button" onClick={onRetry} className="retry-btn">
             Tentar de novo
           </button>
