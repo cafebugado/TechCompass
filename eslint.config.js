@@ -1,40 +1,44 @@
 import js from '@eslint/js'
+import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
-import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
 
-export default [
-  { ignores: ['dist'] },
+const noDangerousHtml = {
+  selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+  message: 'Renderize texto externo com react-markdown.',
+}
+
+export default defineConfig([
+  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [js.configs.recommended, tseslint.configs.strict],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
+    rules: { 'no-restricted-syntax': ['error', noDangerousHtml] },
+  },
+  // Temporário: cobre o código .jsx até a migração para TypeScript na fase 2.
   {
     files: ['**/*.{js,jsx}'],
+    extends: [js.configs.recommended],
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
-    },
-    settings: { react: { version: '19.1' } },
-    plugins: {
-      react,
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh,
-    },
-    rules: {
-      ...js.configs.recommended.rules,
-      ...react.configs.recommended.rules,
-      ...react.configs['jsx-runtime'].rules,
-      ...reactHooks.configs.recommended.rules,
-      'react/jsx-no-target-blank': 'off',
-      'react-refresh/only-export-components': [
-        'warn',
-        { allowConstantExport: true },
-      ],
-      'react/prop-types': 'off', // Desabilitado para usar em projetos sem TypeScript
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      globals: { ...globals.browser, ...globals.node },
+      parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-]
+  {
+    files: ['src/**/*.{js,jsx}'],
+    extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
+    // Aviso, não erro: são C3 (fase 3) e estado em efeito (fase 2).
+    // No código TypeScript as duas regras valem como erro.
+    rules: {
+      'no-restricted-syntax': ['warn', noDangerousHtml],
+      'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
+])
