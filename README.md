@@ -38,10 +38,7 @@ Uma aplicação React moderna para descobrir carreiras em tecnologia através de
 npm install
 ```
 
-3. (Opcional) Configure a API Key do Gemini:
-   - Obtenha uma API Key em [Google AI Studio](https://makersuite.google.com/app/apikey)
-   - Edite o arquivo `src/components/ResultsScreen.jsx`
-   - Substitua `const apiKey = ""` pela sua chave
+3. (Opcional) Configure a IA: veja [Integração com IA](#-integração-com-ia).
 
 ## 🚦 Executando o Projeto
 
@@ -104,22 +101,32 @@ O projeto utiliza a API mais recente do Gemini para gerar conteúdo personalizad
 - **Plano de Estudos**: Roteiro detalhado baseado no resultado
 - **Dia na Vida**: Narrativa realista simulando um dia de trabalho
 
-### ✅ Configuração da API (usando .env)
+O navegador chama `/api/career-content`, uma função da Vercel em
+`api/career-content.ts`. Só ela conhece a chave do Gemini e monta o prompt; o
+navegador envia apenas o tipo de conteúdo e a área.
 
-A API Key agora é gerenciada automaticamente através do arquivo `.env`:
+### Configuração
+
+As variáveis ficam no servidor, sem o prefixo `VITE_` (toda variável
+`VITE_*` vai para o JavaScript entregue ao navegador):
+
+| Variável         | Uso                                               |
+| ---------------- | ------------------------------------------------- |
+| `GEMINI_API_KEY` | Chave da API do Gemini                            |
+| `GEMINI_MODEL`   | Modelo usado, por exemplo `gemini-3.5-flash-lite` |
+
+- **Produção e previews:** cadastre as duas em Settings > Environment Variables
+  na Vercel.
+- **Local:** copie `.env.example` para `.env`, preencha e rode a interface com
+  o endpoint:
 
 ```bash
-# No arquivo .env
-VITE_GEMINI_API_KEY=sua_chave_aqui
+pnpm dlx vercel link   # uma vez, para associar a pasta ao projeto
+pnpm dlx vercel dev
 ```
 
-**Funcionalidades da integração:**
-
-- ✅ **Carregamento seguro** da API Key via variáveis de ambiente
-- ✅ **Validação automática** da chave antes das requisições
-- ✅ **Fallback gracioso** se a chave não estiver configurada
-- ✅ **Retry automático** em caso de falhas temporárias
-- ✅ **URLs configuráveis** para diferentes ambientes
+Com `pnpm dev`, a interface funciona, mas o endpoint não existe: a seção de IA
+mostra que a IA não está disponível, e o resto do teste segue normal.
 
 ## ⚡ Novidades do React 19
 
@@ -246,12 +253,9 @@ curl -I https://api.github.com
 
 ### Erro na API do Gemini
 
-```bash
-# Teste sua API key
-curl -H "Content-Type: application/json" \
-     -d '{"contents":[{"parts":[{"text":"Hello"}]}]}' \
-     "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=YOUR_KEY"
-```
+Confira se `GEMINI_API_KEY` e `GEMINI_MODEL` estão definidas no ambiente da
+função e se o modelo ainda está ativo em
+https://ai.google.dev/gemini-api/docs/deprecations.
 
 ### Problemas de Build
 
