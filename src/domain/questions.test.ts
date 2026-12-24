@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { questions, resultsData } from './questionsData'
+import { CAREER_INFO as resultsData } from './careers'
+import { QUESTIONS as questions } from './questions'
 
 const CAREERS = [
   'frontend',
