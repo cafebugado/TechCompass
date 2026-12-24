@@ -33,6 +33,7 @@ Uma aplicação React moderna para descobrir carreiras em tecnologia através de
 1. Clone o repositório ou extraia os arquivos
 
 2. Instale as dependências:
+
 ```bash
 npm install
 ```
@@ -45,22 +46,27 @@ npm install
 ## 🚦 Executando o Projeto
 
 ### Desenvolvimento
+
 ```bash
 npm run dev
 ```
+
 A aplicação estará disponível em `http://localhost:3000`
 
 ### Build para Produção
+
 ```bash
 npm run build
 ```
 
 ### Preview da Build
+
 ```bash
 npm run preview
 ```
 
 ### Linting
+
 ```bash
 npm run lint
 ```
@@ -108,8 +114,9 @@ VITE_GEMINI_API_KEY=sua_chave_aqui
 ```
 
 **Funcionalidades da integração:**
+
 - ✅ **Carregamento seguro** da API Key via variáveis de ambiente
-- ✅ **Validação automática** da chave antes das requisições  
+- ✅ **Validação automática** da chave antes das requisições
 - ✅ **Fallback gracioso** se a chave não estiver configurada
 - ✅ **Retry automático** em caso de falhas temporárias
 - ✅ **URLs configuráveis** para diferentes ambientes
@@ -126,12 +133,14 @@ Esta versão aproveita as melhorias do React 19:
 ## 🔧 Configurações Modernas
 
 ### Vite 7.1.2
+
 - **Build super rápido** com otimizações avançadas
 - **Code splitting inteligente** para carregamento eficiente
 - **Hot Module Replacement** instantâneo
 - **Tree shaking** otimizado para bundles menores
 
 ### ESLint 9.15
+
 - **Flat Config** - Nova configuração mais limpa
 - **Regras atualizadas** para React 19
 - **Performance melhorada** no linting
@@ -140,13 +149,17 @@ Esta versão aproveita as melhorias do React 19:
 ## 🎨 Personalização
 
 ### Modificando Perguntas
+
 Edite o arquivo `src/data/questionsData.js` para:
+
 - Adicionar novas perguntas ao array
 - Modificar sistema de pontuação
 - Criar novos resultados personalizados
 
 ### Customizando Estilos
+
 Todos os estilos estão em CSS puro moderno:
+
 - **Custom Properties** para temas
 - **Container Queries** para responsividade
 - **CSS Grid** e **Flexbox** modernos
@@ -155,8 +168,9 @@ Todos os estilos estão em CSS puro moderno:
 ## 📱 Responsividade Avançada
 
 Interface otimizada para todos os dispositivos:
+
 - 📱 **Mobile First** (320px+)
-- 📱 **Tablet** (768px+) 
+- 📱 **Tablet** (768px+)
 - 💻 **Desktop** (1024px+)
 - 🖥️ **Large Desktop** (1440px+)
 
@@ -170,12 +184,14 @@ Interface otimizada para todos os dispositivos:
 ## 📈 Performance e Otimizações
 
 ### React 19 Features:
+
 - ⚡ **React Compiler** (experimental) para otimizações automáticas
 - 🚀 **Concurrent Features** para melhor UX
 - 📦 **useMemo otimizado** para cálculos pesados
 - 🔄 **useCallback eficiente** para event handlers
 
 ### Vite 7 Features:
+
 - 🗜️ **Compressão avançada** com Rollup 4
 - 🎯 **Code splitting automático** por rotas
 - 📊 **Bundle analysis** integrado
@@ -184,6 +200,7 @@ Interface otimizada para todos os dispositivos:
 ## 🧪 Tecnologias Experimentais
 
 ### Funcionalidades Preparadas:
+
 - 🔬 **React Compiler** - Pronto para ativar quando estável
 - 🚀 **Server Components** - Estrutura preparada
 - 📡 **Streaming** - APIs preparadas para SSR futuro
@@ -199,6 +216,7 @@ Interface otimizada para todos os dispositivos:
 ## 🛠️ Desenvolvimento
 
 ### Estrutura de Componentes:
+
 ```
 StartScreen (entrada + GitHub)
     ↓
@@ -208,8 +226,9 @@ ResultsScreen (resultado + IA)
 ```
 
 ### Estado Global:
+
 - **useState** para estado local
-- **useCallback** para funções otimizadas  
+- **useCallback** para funções otimizadas
 - **useMemo** para cálculos caros
 
 ## 📄 Licença
@@ -219,12 +238,14 @@ Este projeto está sob a licença MIT - veja o arquivo [LICENSE](LICENSE) para d
 ## 🆘 Solução de Problemas
 
 ### Erro na API do GitHub
+
 ```bash
 # Verifique conectividade
 curl -I https://api.github.com
 ```
 
 ### Erro na API do Gemini
+
 ```bash
 # Teste sua API key
 curl -H "Content-Type: application/json" \
@@ -233,6 +254,7 @@ curl -H "Content-Type: application/json" \
 ```
 
 ### Problemas de Build
+
 ```bash
 # Limpe completamente
 rm -rf node_modules package-lock.json dist
@@ -241,6 +263,7 @@ npm run build
 ```
 
 ### Performance Issues
+
 - Verifique o React DevTools Profiler
 - Use `npm run build` para análise de bundle
 - Ative React Compiler para otimizações automáticas
@@ -248,7 +271,7 @@ npm run build
 ## 📞 Suporte
 
 - 🐛 **Bugs**: Abra uma issue no repositório
-- 💡 **Features**: Discussões na aba Discussions  
+- 💡 **Features**: Discussões na aba Discussions
 - 📚 **Docs**: Consulte a documentação do [React 19](https://react.dev) e [Vite 7](https://vitejs.dev)
 - 🎓 **Aprendizado**: Confira os recursos oficiais das tecnologias
 

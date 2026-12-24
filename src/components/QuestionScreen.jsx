@@ -1,4 +1,8 @@
-const QuestionScreen = ({ currentQuestionIndex, questions, onSelectAnswer }) => {
+const QuestionScreen = ({
+  currentQuestionIndex,
+  questions,
+  onSelectAnswer,
+}) => {
   const question = questions[currentQuestionIndex]
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100
 
@@ -9,10 +13,7 @@ const QuestionScreen = ({ currentQuestionIndex, questions, onSelectAnswer }) => 
           Pergunta {currentQuestionIndex + 1} de {questions.length}
         </p>
         <div className="progress-track">
-          <div 
-            className="progress-bar" 
-            style={{ width: `${progress}%` }}
-          />
+          <div className="progress-bar" style={{ width: `${progress}%` }} />
         </div>
       </div>
 

@@ -20,7 +20,7 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`
 
     const payload = {
-      contents: [{ parts: [{ text: prompt }] }]
+      contents: [{ parts: [{ text: prompt }] }],
     }
 
     for (let i = 0; i < retries; i++) {
@@ -28,10 +28,11 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
         const response = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
         })
 
-        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+        if (!response.ok)
+          throw new Error(`HTTP error! status: ${response.status}`)
 
         const result = await response.json()
         const candidate = result.candidates?.[0]
@@ -39,14 +40,14 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
         if (candidate && candidate.content?.parts?.[0]?.text) {
           return candidate.content.parts[0].text
         } else {
-          throw new Error("Invalid API response or missing text.")
+          throw new Error('Invalid API response or missing text.')
         }
       } catch (error) {
         console.error(`API Call Error (Attempt ${i + 1}/${retries}):`, error)
         if (i === retries - 1) {
-          return "<p>Desculpe, não foi possível obter uma resposta da IA no momento. Tente novamente mais tarde.</p>"
+          return '<p>Desculpe, não foi possível obter uma resposta da IA no momento. Tente novamente mais tarde.</p>'
         }
-        await new Promise(res => setTimeout(res, delay * Math.pow(2, i)))
+        await new Promise((res) => setTimeout(res, delay * Math.pow(2, i)))
       }
     }
   }
@@ -101,14 +102,14 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
           </span>
           Seu perfil ideal é:
         </p>
-        
+
         <h2 className="result-title">{result.title}</h2>
         <p className="result-description">{result.description}</p>
-        
+
         <h3 className="result-activities-title">
           O que faz um profissional dessa área?
         </h3>
-        
+
         <div className="result-activities">
           <ul>
             {result.activities.map((activity, index) => (
@@ -120,9 +121,10 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
         <div className="gemini-section">
           <h3 className="gemini-title">Explore mais com IA</h3>
           <p className="gemini-subtitle">
-            Use a IA do Gemini para aprofundar seu conhecimento sobre esta carreira.
+            Use a IA do Gemini para aprofundar seu conhecimento sobre esta
+            carreira.
           </p>
-          
+
           <div className="gemini-buttons">
             <button
               onClick={generateStudyPlan}
@@ -147,7 +149,7 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
                   <p>Gerando seu plano de estudos com Gemini...</p>
                 </div>
               ) : (
-                <div 
+                <div
                   className="content-text"
                   dangerouslySetInnerHTML={{ __html: studyPlanContent }}
                 />
@@ -162,7 +164,7 @@ const ResultsScreen = ({ resultKey, resultsData, githubUser, onRestart }) => {
                   <p>Imaginando um dia na sua futura carreira com Gemini...</p>
                 </div>
               ) : (
-                <div 
+                <div
                   className="content-text"
                   dangerouslySetInnerHTML={{ __html: dayInLifeContent }}
                 />
