@@ -13,7 +13,7 @@ cp .env.example .env
 
 1. Acesse: https://makersuite.google.com/app/apikey
 2. Faça login com sua conta Google
-3. Clique em "Create API Key" 
+3. Clique em "Create API Key"
 4. Copie a chave gerada
 
 ### 3. Configure a chave no .env
@@ -26,25 +26,27 @@ VITE_GEMINI_API_KEY=sua_chave_real_aqui
 
 ## 🛠️ Variáveis Disponíveis
 
-| Variável | Descrição | Exemplo |
-|----------|-----------|---------|
-| `VITE_GEMINI_API_KEY` | Chave da API do Gemini | `AIzaSyC7XYZ...` |
-| `VITE_APP_NAME` | Nome da aplicação | `Teste Vocacional de TI` |
-| `VITE_APP_VERSION` | Versão da aplicação | `1.0.0` |
-| `VITE_GITHUB_API_URL` | URL da API do GitHub | `https://api.github.com` |
-| `VITE_GEMINI_API_URL` | URL base da API do Gemini | `https://generativelanguage...` |
-| `VITE_DEV_PORT` | Porta para desenvolvimento | `3000` |
-| `VITE_ENABLE_DEVTOOLS` | Habilitar dev tools | `true` |
+| Variável               | Descrição                  | Exemplo                         |
+| ---------------------- | -------------------------- | ------------------------------- |
+| `VITE_GEMINI_API_KEY`  | Chave da API do Gemini     | `AIzaSyC7XYZ...`                |
+| `VITE_APP_NAME`        | Nome da aplicação          | `Teste Vocacional de TI`        |
+| `VITE_APP_VERSION`     | Versão da aplicação        | `1.0.0`                         |
+| `VITE_GITHUB_API_URL`  | URL da API do GitHub       | `https://api.github.com`        |
+| `VITE_GEMINI_API_URL`  | URL base da API do Gemini  | `https://generativelanguage...` |
+| `VITE_DEV_PORT`        | Porta para desenvolvimento | `3000`                          |
+| `VITE_ENABLE_DEVTOOLS` | Habilitar dev tools        | `true`                          |
 
 ## 🚨 Importante sobre Segurança
 
 ### ✅ O que FAZER:
+
 - Use o prefixo `VITE_` para variáveis que serão expostas no cliente
 - Mantenha o arquivo `.env` no `.gitignore`
 - Use `.env.example` para documentar variáveis necessárias
 - Configure diferentes arquivos para diferentes ambientes
 
 ### ❌ O que NÃO fazer:
+
 - Nunca commite arquivos `.env` no repositório
 - Não compartilhe API Keys em público
 - Não use chaves de produção em desenvolvimento
@@ -87,18 +89,21 @@ console.log('Variáveis de ambiente:', import.meta.env)
 Para diferentes plataformas:
 
 ### Vercel
+
 ```bash
 # No dashboard do Vercel, em Settings > Environment Variables
 VITE_GEMINI_API_KEY=sua_chave_aqui
 ```
 
 ### Netlify
+
 ```bash
 # No dashboard do Netlify, em Site Settings > Environment Variables
 VITE_GEMINI_API_KEY=sua_chave_aqui
 ```
 
 ### Railway/Render
+
 ```bash
 # Na configuração do serviço
 VITE_GEMINI_API_KEY=sua_chave_aqui
@@ -111,7 +116,7 @@ VITE_GEMINI_API_KEY=sua_chave_aqui
 VITE_GEMINI_API_KEY=chave_de_desenvolvimento
 VITE_ENABLE_DEVTOOLS=true
 
-# .env.production  
+# .env.production
 VITE_GEMINI_API_KEY=chave_de_producao
 VITE_ENABLE_DEVTOOLS=false
 ```

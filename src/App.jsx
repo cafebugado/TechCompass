@@ -4,7 +4,7 @@ import StartScreen from './components/StartScreen'
 import QuestionScreen from './components/QuestionScreen'
 import ResultsScreen from './components/ResultsScreen'
 import UserInfoHeader from './components/UserInfoHeader'
-import { Analytics } from '@vercel/analytics/react';
+import { Analytics } from '@vercel/analytics/react'
 
 // IndexedDB functions
 const DB_NAME = 'TechCompassDB'
@@ -15,10 +15,10 @@ const USER_KEY = 'currentUser'
 const initDB = () => {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
-    
+
     request.onerror = () => reject(request.error)
     request.onsuccess = () => resolve(request.result)
-    
+
     request.onupgradeneeded = (event) => {
       const db = event.target.result
       if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -44,7 +44,7 @@ const loadFromIndexedDB = async () => {
     const db = await initDB()
     const transaction = db.transaction([STORE_NAME], 'readonly')
     const store = transaction.objectStore(STORE_NAME)
-    
+
     return new Promise((resolve, reject) => {
       const request = store.get(USER_KEY)
       request.onsuccess = () => resolve(request.result)
@@ -74,21 +74,24 @@ function App() {
   const [isLoading, setIsLoading] = useState(true)
 
   // Memoize the initial scores to avoid recreation
-  const initialScores = useMemo(() => ({
-    frontend: 0,
-    backend: 0,
-    data: 0,
-    security: 0,
-    devops: 0,
-    gamedev: 0,
-    uiux: 0,
-  }), [])
+  const initialScores = useMemo(
+    () => ({
+      frontend: 0,
+      backend: 0,
+      data: 0,
+      security: 0,
+      devops: 0,
+      gamedev: 0,
+      uiux: 0,
+    }),
+    [],
+  )
 
   // Load data from IndexedDB on component mount
   useEffect(() => {
     const loadSavedData = async () => {
       const savedData = await loadFromIndexedDB()
-      
+
       if (savedData) {
         setGithubUser(savedData.githubUser || { name: 'Visitante' })
         setCurrentScreen(savedData.currentScreen || 'start')
@@ -97,10 +100,10 @@ function App() {
         setResultKey(savedData.resultKey || '')
         setAnswers(savedData.answers || [])
       }
-      
+
       setIsLoading(false)
     }
-    
+
     loadSavedData()
   }, [initialScores])
 
@@ -114,11 +117,19 @@ function App() {
         scores,
         resultKey,
         answers,
-        lastSaved: new Date().toISOString()
+        lastSaved: new Date().toISOString(),
       }
       saveToIndexedDB(dataToSave)
     }
-  }, [githubUser, currentScreen, currentQuestionIndex, scores, resultKey, answers, isLoading])
+  }, [
+    githubUser,
+    currentScreen,
+    currentQuestionIndex,
+    scores,
+    resultKey,
+    answers,
+    isLoading,
+  ])
 
   const resetQuiz = useCallback(() => {
     setCurrentQuestionIndex(0)
@@ -137,61 +148,64 @@ function App() {
       setGithubUser({
         name: userData.name || userData.login,
         avatar_url: userData.avatar_url,
-        username: userData.login
+        username: userData.login,
       })
     } else {
       setGithubUser({ name: 'Visitante' })
     }
   }, [])
 
-  const selectAnswer = useCallback((points) => {
-    // Save the current answer
-    const newAnswer = {
-      questionIndex: currentQuestionIndex,
-      points,
-      timestamp: new Date().toISOString()
-    }
-    
-    setAnswers(prev => {
-      const updated = [...prev]
-      updated[currentQuestionIndex] = newAnswer
-      return updated
-    })
+  const selectAnswer = useCallback(
+    (points) => {
+      // Save the current answer
+      const newAnswer = {
+        questionIndex: currentQuestionIndex,
+        points,
+        timestamp: new Date().toISOString(),
+      }
 
-    setScores(prevScores => {
-      const newScores = { ...prevScores }
-      Object.keys(points).forEach(key => {
-        newScores[key] += points[key]
+      setAnswers((prev) => {
+        const updated = [...prev]
+        updated[currentQuestionIndex] = newAnswer
+        return updated
       })
-      return newScores
-    })
 
-    if (currentQuestionIndex + 1 < questions.length) {
-      setCurrentQuestionIndex(prev => prev + 1)
-    } else {
-      setCurrentScreen('results')
-
-      // Calculate result after a delay to show loading
-      setTimeout(() => {
-        const newScores = { ...scores }
-        Object.keys(points).forEach(key => {
+      setScores((prevScores) => {
+        const newScores = { ...prevScores }
+        Object.keys(points).forEach((key) => {
           newScores[key] += points[key]
         })
+        return newScores
+      })
 
-        let highestScore = 0
-        let resultArea = ''
+      if (currentQuestionIndex + 1 < questions.length) {
+        setCurrentQuestionIndex((prev) => prev + 1)
+      } else {
+        setCurrentScreen('results')
 
-        for (const area in newScores) {
-          if (newScores[area] > highestScore) {
-            highestScore = newScores[area]
-            resultArea = area
+        // Calculate result after a delay to show loading
+        setTimeout(() => {
+          const newScores = { ...scores }
+          Object.keys(points).forEach((key) => {
+            newScores[key] += points[key]
+          })
+
+          let highestScore = 0
+          let resultArea = ''
+
+          for (const area in newScores) {
+            if (newScores[area] > highestScore) {
+              highestScore = newScores[area]
+              resultArea = area
+            }
           }
-        }
 
-        setResultKey(resultArea)
-      }, 2000)
-    }
-  }, [currentQuestionIndex, scores])
+          setResultKey(resultArea)
+        }, 2000)
+      }
+    },
+    [currentQuestionIndex, scores],
+  )
 
   const restartTest = useCallback(() => {
     setCurrentScreen('start')
@@ -206,7 +220,7 @@ function App() {
       scores: initialScores,
       resultKey: '',
       answers: [],
-      lastSaved: new Date().toISOString()
+      lastSaved: new Date().toISOString(),
     })
   }, [resetQuiz, initialScores])
 
@@ -231,9 +245,7 @@ function App() {
 
   return (
     <div className="app-container">
-      {showUserHeader && (
-        <UserInfoHeader user={githubUser} />
-      )}
+      {showUserHeader && <UserInfoHeader user={githubUser} />}
 
       <div className="fade-in">
         {currentScreen === 'start' && (
@@ -262,7 +274,6 @@ function App() {
         )}
       </div>
       <Analytics />
-
     </div>
   )
 }
