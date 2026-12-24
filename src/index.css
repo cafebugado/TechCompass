@@ -527,7 +527,8 @@ body {
   text-align: center;
 }
 
-.retry-btn {
+.retry-btn,
+.skip-github-btn {
   background: none;
   border: 1px solid #22d3ee;
   border-radius: 0.5rem;

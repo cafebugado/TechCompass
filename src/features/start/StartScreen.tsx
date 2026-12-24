@@ -1,6 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import type { Profile } from '../../domain/types'
-import { fetchProfile } from './github'
+import { fetchProfile, type ProfileError } from './github'
+
+const ERROR_TEXT: Record<ProfileError, string> = {
+  not_found:
+    'Não encontramos esse usuário no GitHub. Confira o nome ou continue sem GitHub.',
+  rate_limited:
+    'O GitHub limitou as consultas por agora. Tente mais tarde ou continue sem GitHub.',
+  network:
+    'Não foi possível falar com o GitHub. Verifique sua conexão ou continue sem GitHub.',
+  unexpected:
+    'O GitHub não respondeu como esperado. Tente de novo ou continue sem GitHub.',
+}
 
 interface StartScreenProps {
   savedUsername: string
@@ -9,7 +20,7 @@ interface StartScreenProps {
 
 export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
   const [username, setUsername] = useState(savedUsername)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ProfileError | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -20,22 +31,22 @@ export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
       return
     }
 
-    setError('')
+    setError(null)
     setIsLoading(true)
-    try {
-      onStart(await fetchProfile(trimmed))
-    } catch {
-      // Mensagens por tipo de erro chegam na fase 3 (A4).
-      setError('Usuário do GitHub não encontrado.')
-      setIsLoading(false)
+    const result = await fetchProfile(trimmed)
+    if (result.ok) {
+      onStart(result.profile)
+      return
     }
+    setError(result.error)
+    setIsLoading(false)
   }
 
   return (
     <form className="start-screen" onSubmit={handleSubmit}>
       <h1 className="start-title">Descubra sua Carreira em Tecnologia!</h1>
       <p className="start-subtitle">
-        Para personalizar sua experiência, digite seu username do GitHub
+        Opcional: digite seu usuário do GitHub para personalizar a experiência.
       </p>
 
       <div className="github-input-container">
@@ -47,7 +58,18 @@ export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
           className="github-input"
           disabled={isLoading}
         />
-        <p className="github-error">{error}</p>
+        {error && (
+          <div className="github-error" role="alert">
+            <p>{ERROR_TEXT[error]}</p>
+            <button
+              type="button"
+              onClick={() => onStart(null)}
+              className="skip-github-btn"
+            >
+              Continuar sem GitHub
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="start-btn-container">
