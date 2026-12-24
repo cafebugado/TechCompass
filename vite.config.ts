@@ -9,14 +9,6 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          utils: ['src/data/questionsData.js'],
-        },
-      },
-    },
   },
   test: {
     environment: 'jsdom',

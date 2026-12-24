@@ -413,6 +413,7 @@ body {
   color: #cbd5e1;
 }
 
+.content-text h3,
 .content-text h4 {
   font-size: 1.125rem;
   font-weight: 600;
@@ -473,4 +474,66 @@ body {
   .result-title {
     font-size: 1.875rem;
   }
+}
+
+/* Fase 2: elementos novos com o visual atual. A identidade visual vem na fase 4. */
+.question-nav {
+  display: flex;
+  margin-bottom: 1rem;
+}
+
+.back-btn {
+  background: none;
+  border: 1px solid #64748b;
+  border-radius: 0.5rem;
+  color: #e2e8f0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.5rem 1rem;
+}
+
+.back-btn:hover {
+  border-color: #22d3ee;
+}
+
+.question-title:focus {
+  outline: none;
+}
+
+.question-title:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 4px;
+}
+
+.answer-btn--selected {
+  background-color: #334155;
+  box-shadow: inset 0 0 0 2px #22d3ee;
+}
+
+.result-note,
+.result-runners-up,
+.result-disclaimer,
+.ai-label {
+  color: #cbd5e1;
+  margin-top: 1rem;
+}
+
+.result-disclaimer,
+.ai-label {
+  font-size: 0.875rem;
+}
+
+.content-error {
+  text-align: center;
+}
+
+.retry-btn {
+  background: none;
+  border: 1px solid #22d3ee;
+  border-radius: 0.5rem;
+  color: #e2e8f0;
+  cursor: pointer;
+  font: inherit;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
 }
