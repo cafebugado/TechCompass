@@ -1,257 +1,185 @@
-# Tech Compass
+# Bússola Bugada
 
-Uma aplicação React moderna para descobrir carreiras em tecnologia através de um questionário interativo. Projeto atualizado com as tecnologias mais recentes do ecossistema React.
+Teste de carreira em tecnologia para quem está começando. São 30 perguntas
+sobre o que você gosta de fazer, e o resultado indica qual de nove áreas
+combina mais com você: Front-End e Mobile, Back-End, Dados, IA aplicada,
+Segurança, DevOps e Cloud, QA, Jogos e UI/UX.
 
-## 🚀 Tecnologias Utilizadas
+Projeto da comunidade [Café Bugado](https://www.cafebugado.com.br). Antes se
+chamava TechCompass, nome que o repositório ainda usa.
 
-- **React 19.1.1** - Nova versão com React Compiler e melhorias de performance
-- **Vite 7.1.2** - Build tool de última geração com otimizações avançadas
-- **ESLint 9.15** - Linter moderno com flat config
-- **CSS Puro** - Estilização moderna sem dependências externas
-- **Gemini AI API** - Geração de conteúdo personalizado com IA
-- **GitHub API** - Integração com perfis do GitHub
+O resultado é um ponto de partida para estudar, não uma avaliação
+profissional.
 
-## 📋 Funcionalidades
+## O que o app faz
 
-- ✅ Questionário interativo com 30 perguntas otimizadas
-- ✅ Integração com GitHub para personalização de experiência
-- ✅ 7 possíveis resultados de carreira em TI
-- ✅ Geração de plano de estudos personalizado com IA
-- ✅ Simulação realista de um dia de trabalho na área
-- ✅ Interface responsiva e acessível
-- ✅ Animações suaves e transições modernas
-- ✅ Performance otimizada com React 19
+- Faz as 30 perguntas, uma por tela, com opção de voltar e trocar a resposta.
+- Guarda o progresso no navegador: recarregar a página retoma de onde parou.
+- Mostra a área principal, as duas seguintes no ranking e uma rosa dos ventos
+  com as nove áreas.
+- Aceita, opcionalmente, um usuário do GitHub para mostrar nome e foto no
+  topo. Nada disso é enviado para a IA.
+- Gera, com o Gemini, um plano de estudos e um texto sobre um dia de trabalho
+  na área. Sem IA configurada, o resultado continua completo.
 
-## 🛠️ Pré-requisitos
+## Como rodar
 
-- Node.js 18+ (recomendado 20+)
-- npm ou yarn ou pnpm
-- API Key do Gemini (opcional, para funcionalidades de IA)
+Requisitos: Node 22.12 ou superior e pnpm. A versão do pnpm está fixada em
+`package.json`; com o Corepack ativo (`corepack enable`), ela é usada
+automaticamente.
 
-## 📦 Instalação
-
-1. Clone o repositório ou extraia os arquivos
-
-2. Instale as dependências:
 ```bash
-npm install
+git clone https://github.com/cafebugado/TechCompass.git
+cd TechCompass
+pnpm install
+pnpm dev
 ```
 
-3. (Opcional) Configure a API Key do Gemini:
-   - Obtenha uma API Key em [Google AI Studio](https://makersuite.google.com/app/apikey)
-   - Edite o arquivo `src/components/ResultsScreen.jsx`
-   - Substitua `const apiKey = ""` pela sua chave
+A interface abre em http://localhost:3000. Com `pnpm dev`, o teste funciona
+por inteiro; só a seção de IA mostra que a IA não está disponível.
 
-## 🚦 Executando o Projeto
+### Com a IA
 
-### Desenvolvimento
+A IA roda numa função da Vercel em `api/career-content.ts`. Para usá-la
+localmente:
+
+1. Copie `.env.example` para `.env` e preencha `GEMINI_API_KEY` e
+   `GEMINI_MODEL`. Crie a chave em https://aistudio.google.com/apikey.
+2. Associe a pasta ao projeto da Vercel e rode a interface com o endpoint:
+
 ```bash
-npm run dev
-```
-A aplicação estará disponível em `http://localhost:3000`
-
-### Build para Produção
-```bash
-npm run build
+pnpm dlx vercel link   # uma vez
+pnpm dlx vercel dev
 ```
 
-### Preview da Build
-```bash
-npm run preview
-```
+Nunca use o prefixo `VITE_` para segredos: toda variável `VITE_*` vai para o
+JavaScript entregue ao navegador.
 
-### Linting
-```bash
-npm run lint
-```
+## Scripts
 
-## 📁 Estrutura do Projeto
+| Comando           | O que faz                                                      |
+| ----------------- | -------------------------------------------------------------- |
+| `pnpm dev`        | Interface em modo de desenvolvimento                           |
+| `pnpm build`      | Build de produção em `dist`                                    |
+| `pnpm preview`    | Serve o build localmente                                       |
+| `pnpm check`      | Formatação, lint, tipos, testes, build e tamanho do JavaScript |
+| `pnpm test`       | Testes de unidade e de tela (Vitest)                           |
+| `pnpm test:e2e`   | Testes de ponta a ponta (Playwright), com axe e CSP            |
+| `pnpm lint`       | ESLint                                                         |
+| `pnpm format`     | Formata com Prettier                                           |
+| `pnpm typecheck`  | TypeScript                                                     |
+| `pnpm check:size` | Falha se o JavaScript inicial passar de 85 KB com gzip         |
+
+Na primeira vez que rodar `pnpm test:e2e`, instale o navegador com
+`pnpm exec playwright install chromium`.
+
+## Estrutura
 
 ```
+api/
+  career-content.ts   função da Vercel; único lugar que conhece a chave
 src/
-├── components/
-│   ├── StartScreen.jsx      # Tela inicial com input do GitHub
-│   ├── QuestionScreen.jsx   # Tela das perguntas
-│   ├── ResultsScreen.jsx    # Tela de resultados com IA
-│   └── UserInfoHeader.jsx   # Header com info do usuário
-├── data/
-│   └── questionsData.js     # Perguntas e dados dos resultados
-├── App.jsx                  # Componente principal
-├── main.jsx                 # Entry point
-└── index.css               # Estilos globais em CSS puro
+  App.tsx             escolhe a tela e conecta as features
+  domain/             regras puras, sem React e sem rede
+    questions.ts      as 30 perguntas e seus pontos, baixadas à parte
+    quiz-shape.ts     quantas respostas tem cada pergunta
+    careers.ts        textos de cada área
+    scoring.ts        cálculo do ranking
+    quiz.ts           estado do teste (reducer)
+  features/
+    start/            tela inicial e busca do perfil no GitHub
+    quiz/             tela de pergunta
+    results/          tela de resultado e conteúdo da IA
+  lib/                progresso salvo no localStorage e carregamento das perguntas
+  ui/                 componentes sem regra de negócio
+  styles/             tokens.css (cores, espaços, fontes) e global.css
+e2e/                  testes de ponta a ponta
+scripts/              checagem do tamanho do JavaScript
+docs/brand/           logo e mascote em alta resolução, fonte dos arquivos de public/brand
 ```
 
-## 🎯 Resultados Possíveis
+Regras de dependência: `domain` não importa nada de fora dele, `ui` não
+conhece regras de negócio e uma feature não importa outra.
 
-1. **Desenvolvimento Front-End** - Criação de interfaces visuais e UX
-2. **Desenvolvimento Back-End** - Lógica e infraestrutura de servidores
-3. **Ciência de Dados & IA** - Análise de dados e machine learning
-4. **Segurança da Informação** - Proteção de sistemas e dados
-5. **Infraestrutura & DevOps** - Automação e operações em nuvem
-6. **Desenvolvimento de Jogos** - Criação de experiências interativas
-7. **Design de UI/UX** - Experiência e interface do usuário
+## Como funciona a pontuação
 
-## 🤖 Integração com IA
+Cada resposta dá pontos a uma ou mais áreas, como em
+`{ frontend: 2, uiux: 2 }`. Somar os pontos e escolher o maior total não é
+justo: algumas áreas aparecem em muito mais respostas do que outras e venceriam
+quase sempre.
 
-O projeto utiliza a API mais recente do Gemini para gerar conteúdo personalizado:
+Por isso, `src/domain/scoring.ts` compara cada área com o que ela somaria se a
+pessoa respondesse ao acaso:
 
-- **Plano de Estudos**: Roteiro detalhado baseado no resultado
-- **Dia na Vida**: Narrativa realista simulando um dia de trabalho
-
-### ✅ Configuração da API (usando .env)
-
-A API Key agora é gerenciada automaticamente através do arquivo `.env`:
-
-```bash
-# No arquivo .env
-VITE_GEMINI_API_KEY=sua_chave_aqui
+```
+nota = (pontos obtidos - pontos esperados ao acaso) / desvio padrão ao acaso
 ```
 
-**Funcionalidades da integração:**
-- ✅ **Carregamento seguro** da API Key via variáveis de ambiente
-- ✅ **Validação automática** da chave antes das requisições  
-- ✅ **Fallback gracioso** se a chave não estiver configurada
-- ✅ **Retry automático** em caso de falhas temporárias
-- ✅ **URLs configuráveis** para diferentes ambientes
+A área com a maior nota vence. Quando a diferença entre as duas primeiras fica
+abaixo de `CLOSE_SCORE_GAP` (0,25), a tela avisa que elas ficaram próximas.
 
-## ⚡ Novidades do React 19
+Os testes em `src/domain/scoring.test.ts` garantem que:
 
-Esta versão aproveita as melhorias do React 19:
+- em 20 mil testes ao acaso, cada área vence entre 0,7 e 1,33 vez a sua parte
+  justa (com 9 áreas, entre 7,8% e 14,8% das vezes);
+- quem sempre escolhe a resposta mais forte de uma área recebe essa área, nas
+  nove.
 
-- **Performance otimizada** com o novo React Compiler
-- **Hooks otimizados** para melhor gerenciamento de estado
-- **Renderização mais eficiente** com menos re-renders
-- **Melhor experiência de desenvolvimento** com HMR aprimorado
+## Como adicionar ou mudar uma pergunta
 
-## 🔧 Configurações Modernas
+1. Edite `src/domain/questions.ts`. Cada pergunta tem `text` e uma lista de
+   `answers`, e cada resposta tem `text` e `points`.
+2. Use só as áreas de `CAREERS` em `src/domain/types.ts`. Toda resposta precisa
+   de ao menos um ponto.
+3. Rode `pnpm test`. Se os testes de equilíbrio falharem, ajuste os pontos;
+   não mude os limites do teste. Para ver a tabela de equilíbrio de cada área,
+   rode `node docs/revisao-perguntas/simular.ts`.
+4. Se mudar a quantidade de perguntas ou de respostas, atualize
+   `ANSWER_COUNTS` em `src/domain/quiz-shape.ts` e o teste que confere o total em
+   `src/domain/questions.test.ts`. As perguntas ficam fora do JavaScript
+   inicial, e `ANSWER_COUNTS` permite validar o progresso salvo sem baixá-las.
 
-### Vite 7.1.2
-- **Build super rápido** com otimizações avançadas
-- **Code splitting inteligente** para carregamento eficiente
-- **Hot Module Replacement** instantâneo
-- **Tree shaking** otimizado para bundles menores
+O progresso salvo guarda o índice das respostas. Mudar a ordem ou a quantidade
+de respostas de uma pergunta altera o resultado de quem está no meio do teste.
+Nesse caso, aumente o número em `STORAGE_KEY` (`src/lib/storage.ts`), coloque a
+chave antiga em `LEGACY_KEYS` e use `feat!` no commit.
 
-### ESLint 9.15
-- **Flat Config** - Nova configuração mais limpa
-- **Regras atualizadas** para React 19
-- **Performance melhorada** no linting
-- **Suporte completo** para JSX moderno
+## Deploy
 
-## 🎨 Personalização
+O projeto é publicado na Vercel. Cada PR ganha um preview, e a `main` vai para
+produção.
 
-### Modificando Perguntas
-Edite o arquivo `src/data/questionsData.js` para:
-- Adicionar novas perguntas ao array
-- Modificar sistema de pontuação
-- Criar novos resultados personalizados
+Variáveis em Settings > Environment Variables:
 
-### Customizando Estilos
-Todos os estilos estão em CSS puro moderno:
-- **Custom Properties** para temas
-- **Container Queries** para responsividade
-- **CSS Grid** e **Flexbox** modernos
-- **Animações** com `transition` e `transform`
+| Variável         | Uso                                               |
+| ---------------- | ------------------------------------------------- |
+| `GEMINI_API_KEY` | Chave da API do Gemini                            |
+| `GEMINI_MODEL`   | Modelo usado, por exemplo `gemini-3.5-flash-lite` |
 
-## 📱 Responsividade Avançada
+Confira se o modelo ainda está ativo antes do deploy:
+https://ai.google.dev/gemini-api/docs/deprecations
 
-Interface otimizada para todos os dispositivos:
-- 📱 **Mobile First** (320px+)
-- 📱 **Tablet** (768px+) 
-- 💻 **Desktop** (1024px+)
-- 🖥️ **Large Desktop** (1440px+)
+O endpoint `/api/career-content` é público. Configure um limite de
+requisições para ele no Firewall da Vercel.
 
-## 🔧 Scripts Disponíveis
+Os cabeçalhos de segurança, incluindo a Content Security Policy, ficam em
+`vercel.json`. O teste `e2e/security.spec.ts` aplica a mesma política e falha
+se algo for bloqueado.
 
-- `npm run dev` - Servidor de desenvolvimento com HMR
-- `npm run build` - Build otimizado para produção
-- `npm run preview` - Preview local da build
-- `npm run lint` - Linting com ESLint 9
+## Problemas comuns
 
-## 📈 Performance e Otimizações
+- **A seção de IA diz que a IA não está disponível.** Com `pnpm dev`, isso é o
+  esperado. Com `vercel dev` ou na Vercel, confira as duas variáveis e se o
+  modelo ainda existe.
+- **O perfil do GitHub não carrega.** A API do GitHub limita requisições sem
+  login. Espere alguns minutos ou continue sem GitHub.
+- **`pnpm check:size` falhou.** O JavaScript inicial passou de 85 KB. Carregue
+  sob demanda o que não for necessário na primeira tela.
 
-### React 19 Features:
-- ⚡ **React Compiler** (experimental) para otimizações automáticas
-- 🚀 **Concurrent Features** para melhor UX
-- 📦 **useMemo otimizado** para cálculos pesados
-- 🔄 **useCallback eficiente** para event handlers
+## Contribuindo
 
-### Vite 7 Features:
-- 🗜️ **Compressão avançada** com Rollup 4
-- 🎯 **Code splitting automático** por rotas
-- 📊 **Bundle analysis** integrado
-- ⚡ **Lightning CSS** para processamento rápido
+Veja [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 🧪 Tecnologias Experimentais
+## Licença
 
-### Funcionalidades Preparadas:
-- 🔬 **React Compiler** - Pronto para ativar quando estável
-- 🚀 **Server Components** - Estrutura preparada
-- 📡 **Streaming** - APIs preparadas para SSR futuro
-
-## 🤝 Contribuindo
-
-1. Fork o projeto
-2. Crie uma branch: `git checkout -b feature/nova-funcionalidade`
-3. Commit: `git commit -m 'Adiciona nova funcionalidade'`
-4. Push: `git push origin feature/nova-funcionalidade`
-5. Abra um Pull Request
-
-## 🛠️ Desenvolvimento
-
-### Estrutura de Componentes:
-```
-StartScreen (entrada + GitHub)
-    ↓
-QuestionScreen (quiz interativo)
-    ↓
-ResultsScreen (resultado + IA)
-```
-
-### Estado Global:
-- **useState** para estado local
-- **useCallback** para funções otimizadas  
-- **useMemo** para cálculos caros
-
-## 📄 Licença
-
-Este projeto está sob a licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes.
-
-## 🆘 Solução de Problemas
-
-### Erro na API do GitHub
-```bash
-# Verifique conectividade
-curl -I https://api.github.com
-```
-
-### Erro na API do Gemini
-```bash
-# Teste sua API key
-curl -H "Content-Type: application/json" \
-     -d '{"contents":[{"parts":[{"text":"Hello"}]}]}' \
-     "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=YOUR_KEY"
-```
-
-### Problemas de Build
-```bash
-# Limpe completamente
-rm -rf node_modules package-lock.json dist
-npm install
-npm run build
-```
-
-### Performance Issues
-- Verifique o React DevTools Profiler
-- Use `npm run build` para análise de bundle
-- Ative React Compiler para otimizações automáticas
-
-## 📞 Suporte
-
-- 🐛 **Bugs**: Abra uma issue no repositório
-- 💡 **Features**: Discussões na aba Discussions  
-- 📚 **Docs**: Consulte a documentação do [React 19](https://react.dev) e [Vite 7](https://vitejs.dev)
-- 🎓 **Aprendizado**: Confira os recursos oficiais das tecnologias
-
----
-
-Desenvolvido com ❤️ usando as tecnologias mais modernas do ecossistema React.
+[MIT](LICENSE), Comunidade Café Bugado.
