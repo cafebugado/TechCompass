@@ -86,7 +86,7 @@
   gap: var(--space-6);
 }
 
-.rose {
+.mascot {
   width: 100%;
   max-width: 20rem;
   height: auto;
@@ -124,7 +124,7 @@
     gap: var(--space-16);
   }
 
-  .rose {
+  .mascot {
     max-width: 24rem;
   }
 }

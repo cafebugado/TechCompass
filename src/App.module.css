@@ -19,9 +19,14 @@
 
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   flex: none;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
 }
 
 .product {

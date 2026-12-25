@@ -1,5 +1,5 @@
-// Geometria da rosa dos ventos, sem React, para o componente e para o
-// script que gera public/compass-rose.svg. Ângulo 0 aponta para cima.
+// Geometria da rosa dos ventos, separada do componente para ficar sem React.
+// Ângulo 0 aponta para cima.
 
 export const ROSE = {
   ring: 110,
