@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CAREER_INFO as resultsData } from './careers'
 import { QUESTIONS as questions } from './questions'
+import { ANSWER_COUNTS } from './quiz-shape'
 
 const CAREERS = [
   'frontend',
@@ -15,6 +16,10 @@ const CAREERS = [
 ]
 
 describe('questionsData', () => {
+  it('tem a quantidade de respostas declarada em quiz-shape.ts', () => {
+    expect(questions.map((q) => q.answers.length)).toEqual(ANSWER_COUNTS)
+  })
+
   it('tem 30 perguntas', () => {
     expect(questions).toHaveLength(30)
   })

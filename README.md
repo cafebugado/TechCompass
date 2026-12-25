@@ -81,7 +81,8 @@ api/
 src/
   App.tsx             escolhe a tela e conecta as features
   domain/             regras puras, sem React e sem rede
-    questions.ts      as 30 perguntas e seus pontos
+    questions.ts      as 30 perguntas e seus pontos, baixadas à parte
+    quiz-shape.ts     quantas respostas tem cada pergunta
     careers.ts        textos de cada área
     scoring.ts        cálculo do ranking
     quiz.ts           estado do teste (reducer)
@@ -89,7 +90,7 @@ src/
     start/            tela inicial e busca do perfil no GitHub
     quiz/             tela de pergunta
     results/          tela de resultado e conteúdo da IA
-  lib/storage.ts      progresso salvo no localStorage
+  lib/                progresso salvo no localStorage e carregamento das perguntas
   ui/                 componentes sem regra de negócio
   styles/             tokens.css (cores, espaços, fontes) e global.css
 e2e/                  testes de ponta a ponta
@@ -133,8 +134,10 @@ Os testes em `src/domain/scoring.test.ts` garantem que:
 3. Rode `pnpm test`. Se os testes de equilíbrio falharem, ajuste os pontos;
    não mude os limites do teste. Para ver a tabela de equilíbrio de cada área,
    rode `node docs/revisao-perguntas/simular.ts`.
-4. Se mudar a quantidade de perguntas, atualize o teste que confere o total em
-   `src/domain/questions.test.ts`.
+4. Se mudar a quantidade de perguntas ou de respostas, atualize
+   `ANSWER_COUNTS` em `src/domain/quiz-shape.ts` e o teste que confere o total em
+   `src/domain/questions.test.ts`. As perguntas ficam fora do JavaScript
+   inicial, e `ANSWER_COUNTS` permite validar o progresso salvo sem baixá-las.
 
 O progresso salvo guarda o índice das respostas. Mudar a ordem ou a quantidade
 de respostas de uma pergunta altera o resultado de quem está no meio do teste.
