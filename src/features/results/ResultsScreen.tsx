@@ -1,7 +1,7 @@
 import { CAREER_SHORT_NAMES } from '../../domain/career-names'
 import { CAREER_INFO } from '../../domain/careers'
 import { isCloseCall, type RankedCareer } from '../../domain/scoring'
-import type { Career } from '../../domain/types'
+import { CAREERS, type Career } from '../../domain/types'
 import { Button } from '../../ui/Button'
 import { CompassRose } from '../../ui/CompassRose'
 import { AiSection } from './AiSection'
@@ -9,18 +9,20 @@ import styles from './ResultsScreen.module.css'
 
 // O comprimento do rumo segue a posição no ranking, não a pontuação: a
 // diferença entre as áreas não sustenta uma leitura proporcional.
-const WEIGHT_BY_POSITION = [1, 0.78, 0.62, 0.48, 0.36, 0.24, 0.14]
+const WEIGHT_BY_POSITION = [1, 0.8, 0.66, 0.54, 0.44, 0.35, 0.27, 0.2, 0.14]
 
 // Ordem dos rumos a partir do topo, no sentido horário: nomes longos em cima
 // e embaixo, curtos nas laterais, para os rótulos caberem em 320 px.
 const ROSE_ORDER: readonly Career[] = [
   'data',
   'backend',
+  'qa',
   'devops',
   'security',
   'frontend',
   'uiux',
   'gamedev',
+  'ai',
 ]
 
 interface ResultsScreenProps {
@@ -48,7 +50,7 @@ export function ResultsScreen({
     weight: WEIGHT_BY_POSITION[position(career)] ?? 0,
   }))
   const roseTitle = [
-    `Rosa dos ventos com as 7 áreas. A agulha aponta para ${CAREER_SHORT_NAMES[first.career]}`,
+    `Rosa dos ventos com as ${CAREERS.length} áreas. A agulha aponta para ${CAREER_SHORT_NAMES[first.career]}`,
     ...(second && third
       ? [
           `em seguida vêm ${CAREER_SHORT_NAMES[second.career]} e ${CAREER_SHORT_NAMES[third.career]}`,
