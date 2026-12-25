@@ -12,7 +12,9 @@ const ranking: RankedCareer[] = [
   { career: 'security', score: 0.5 },
   { career: 'devops', score: 0 },
   { career: 'uiux', score: -0.5 },
+  { career: 'ai', score: -0.7 },
   { career: 'frontend', score: -1 },
+  { career: 'qa', score: -1.5 },
   { career: 'gamedev', score: -2 },
 ]
 
@@ -59,10 +61,10 @@ describe('ResultsScreen', () => {
     expect(screen.getByText(/não uma avaliação profissional/)).toBeVisible()
   })
 
-  it('desenha a rosa com as 7 áreas e a agulha na principal', () => {
+  it('desenha a rosa com as 9 áreas e a agulha na principal', () => {
     renderResults()
     const rose = screen.getByRole('img', {
-      name: /A agulha aponta para Dados e IA; em seguida vêm Back-End e Segurança/,
+      name: /9 áreas\. A agulha aponta para Dados; em seguida vêm Back-End e Segurança/,
     })
     for (const name of Object.values(CAREER_SHORT_NAMES)) {
       expect(within(rose).getByText(name)).toBeInTheDocument()

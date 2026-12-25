@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUESTIONS } from './questions'
+import { ANSWER_COUNTS } from './quiz-shape'
 import {
   initialQuiz,
   isResumable,
@@ -85,7 +85,7 @@ describe('quizReducer', () => {
 })
 
 describe('isResumable', () => {
-  const complete = QUESTIONS.map(() => 0)
+  const complete = ANSWER_COUNTS.map(() => 0)
 
   it.each<[string, QuizState]>([
     ['início', initialQuiz],
@@ -99,7 +99,7 @@ describe('isResumable', () => {
     ],
     ['resultado', { screen: 'results', index: 29, selected: complete }],
   ])('aceita %s', (_, state) => {
-    expect(isResumable(state, QUESTIONS)).toBe(true)
+    expect(isResumable(state, ANSWER_COUNTS)).toBe(true)
   })
 
   it.each<[string, QuizState]>([
@@ -119,6 +119,6 @@ describe('isResumable', () => {
     ],
     ['início com respostas', { screen: 'start', index: 0, selected: [1] }],
   ])('recusa %s', (_, state) => {
-    expect(isResumable(state, QUESTIONS)).toBe(false)
+    expect(isResumable(state, ANSWER_COUNTS)).toBe(false)
   })
 })

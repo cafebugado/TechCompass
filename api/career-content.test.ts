@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CAREERS } from '../src/domain/types'
-import { CAREER_KEYS, POST } from './career-content'
+import { CAREER_INFO } from '../src/domain/careers'
+import { CAREER_KEYS, CAREER_TITLES, POST } from './career-content'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -41,6 +42,12 @@ describe('POST /api/career-content', () => {
 
   it('cobre as mesmas áreas do domínio', () => {
     expect([...CAREER_KEYS].sort()).toEqual([...CAREERS].sort())
+  })
+
+  it('usa os mesmos títulos de área da interface', () => {
+    for (const career of CAREERS) {
+      expect(CAREER_TITLES[career], career).toBe(CAREER_INFO[career].title)
+    }
   })
 
   it('200: devolve o Markdown do Gemini', async () => {

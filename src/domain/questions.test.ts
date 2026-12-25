@@ -1,26 +1,42 @@
 import { describe, expect, it } from 'vitest'
 import { CAREER_INFO as resultsData } from './careers'
 import { QUESTIONS as questions } from './questions'
+import { ANSWER_COUNTS } from './quiz-shape'
 
 const CAREERS = [
   'frontend',
   'backend',
   'data',
+  'ai',
   'security',
   'devops',
+  'qa',
   'gamedev',
   'uiux',
 ]
 
 describe('questionsData', () => {
+  it('tem a quantidade de respostas declarada em quiz-shape.ts', () => {
+    expect(questions.map((q) => q.answers.length)).toEqual(ANSWER_COUNTS)
+  })
+
   it('tem 30 perguntas', () => {
     expect(questions).toHaveLength(30)
   })
 
-  it('cada pergunta tem texto e ao menos duas respostas', () => {
+  it('cada pergunta tem texto e exatamente quatro respostas', () => {
     for (const question of questions) {
       expect(question.text.trim()).not.toBe('')
-      expect(question.answers.length).toBeGreaterThanOrEqual(2)
+      expect(question.answers).toHaveLength(4)
+    }
+  })
+
+  it('cada área aparece em ao menos 12 respostas', () => {
+    for (const career of CAREERS) {
+      const count = questions
+        .flatMap((q) => q.answers)
+        .filter((a) => career in a.points).length
+      expect(count, career).toBeGreaterThanOrEqual(12)
     }
   })
 
@@ -48,7 +64,7 @@ describe('questionsData', () => {
     }
   })
 
-  it('tem resultado descrito para cada uma das 7 áreas', () => {
+  it('tem resultado descrito para cada uma das 9 áreas', () => {
     expect(Object.keys(resultsData).sort()).toEqual([...CAREERS].sort())
   })
 })
