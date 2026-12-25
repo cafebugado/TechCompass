@@ -1,5 +1,3 @@
-import type { Question } from './types'
-
 export type Screen = 'start' | 'question' | 'results'
 
 export interface QuizState {
@@ -51,15 +49,16 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
 
 /**
  * Diz se um estado vindo de fora (armazenamento) pode ser retomado com estas
- * perguntas. Protege contra dados antigos depois de mudanças no questionário.
+ * perguntas, dadas pela quantidade de respostas de cada uma. Protege contra
+ * dados antigos depois de mudanças no questionário.
  */
 export function isResumable(
   state: QuizState,
-  questions: readonly Question[],
+  answerCounts: readonly number[],
 ): boolean {
   const answersValid = state.selected.every((answerIndex, i) => {
-    const question = questions[i]
-    return question !== undefined && answerIndex < question.answers.length
+    const count = answerCounts[i]
+    return count !== undefined && answerIndex < count
   })
   if (!answersValid) return false
 
@@ -68,9 +67,10 @@ export function isResumable(
       return state.index === 0 && state.selected.length === 0
     case 'question':
       return (
-        state.index < questions.length && state.index <= state.selected.length
+        state.index < answerCounts.length &&
+        state.index <= state.selected.length
       )
     case 'results':
-      return state.selected.length === questions.length
+      return state.selected.length === answerCounts.length
   }
 }

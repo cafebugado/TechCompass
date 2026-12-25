@@ -91,3 +91,20 @@ test('o teste inteiro pode ser feito só com teclado', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: CAREER_TITLE })).toBeVisible()
 })
+
+test('sem rede ao baixar as perguntas, mostra erro e tenta de novo', async ({
+  page,
+}) => {
+  const chunk = /\/questions(-[\w-]+)?\.(js|ts)(\?.*)?$/
+  await page.route(chunk, (route) => route.abort('internetdisconnected'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Começar o teste' }).click()
+
+  const alert = page.getByRole('alert')
+  await expect(alert).toContainText('Não foi possível carregar as perguntas')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+
+  await page.unroute(chunk)
+  await alert.getByRole('button', { name: 'Tentar de novo' }).click()
+  await expect(progress(page, 1)).toBeVisible()
+})

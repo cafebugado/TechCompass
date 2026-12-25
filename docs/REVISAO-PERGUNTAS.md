@@ -447,8 +447,9 @@ pergunta para pergunta, para não criar padrão.
   em 320 px.
 - O progresso salvo usa a chave `techcompass:v2`, e a chave `v1` é apagada.
   Quem estava no meio do teste recomeça.
-- Pendente: carregar as perguntas só quando o teste começa. O JavaScript
-  inicial está em 84,96 KB, perto do limite de 85 KB.
+- Feito em seguida, em PR separado: as perguntas saíram do JavaScript inicial
+  e são baixadas à parte quando a página abre. O JavaScript inicial foi de
+  84,96 KB para 81,06 KB.
 
 ## Pontos para a comunidade decidir
 
