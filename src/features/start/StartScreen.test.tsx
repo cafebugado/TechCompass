@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StartScreen } from './StartScreen'
@@ -12,8 +12,8 @@ function renderStart(savedUsername = '') {
 }
 
 async function submit(user: ReturnType<typeof userEvent.setup>, name: string) {
-  await user.type(screen.getByRole('textbox'), name)
-  await user.click(screen.getByRole('button', { name: 'Começar o Teste' }))
+  await user.type(screen.getByLabelText(/Usuário do GitHub/), name)
+  await user.click(screen.getByRole('button', { name: 'Começar o teste' }))
 }
 
 describe('StartScreen', () => {
@@ -30,7 +30,7 @@ describe('StartScreen', () => {
 
   it('começa como visitante sem chamar o GitHub', async () => {
     const { onStart, user } = renderStart()
-    await user.click(screen.getByRole('button', { name: 'Começar o Teste' }))
+    await user.click(screen.getByRole('button', { name: 'Começar o teste' }))
     expect(onStart).toHaveBeenCalledWith(null)
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -47,11 +47,13 @@ describe('StartScreen', () => {
 
     await submit(user, 'octocat')
 
-    expect(onStart).toHaveBeenCalledWith({
-      login: 'octocat',
-      name: 'octocat',
-      avatarUrl: 'https://avatars.githubusercontent.com/u/583231',
-    })
+    await waitFor(() =>
+      expect(onStart).toHaveBeenCalledWith({
+        login: 'octocat',
+        name: 'octocat',
+        avatarUrl: 'https://avatars.githubusercontent.com/u/583231',
+      }),
+    )
   })
 
   it('codifica o usuário digitado na URL', async () => {
@@ -60,9 +62,12 @@ describe('StartScreen', () => {
 
     await submit(user, '../repos?x=1')
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.github.com/users/..%2Frepos%3Fx%3D1',
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.github.com/users/..%2Frepos%3Fx%3D1',
+      ),
     )
+    await screen.findByRole('alert')
   })
 
   it.each([
@@ -103,6 +108,6 @@ describe('StartScreen', () => {
 
   it('preenche o usuário salvo', () => {
     renderStart('octocat')
-    expect(screen.getByRole('textbox')).toHaveValue('octocat')
+    expect(screen.getByLabelText(/Usuário do GitHub/)).toHaveValue('octocat')
   })
 })

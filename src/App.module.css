@@ -1,0 +1,84 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--page-width);
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+}
+
+.product {
+  font-size: var(--text-lead);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}
+
+.community {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-6) var(--space-16);
+  animation: enter var(--duration-enter) var(--ease);
+}
+
+.loading {
+  color: var(--color-text-muted);
+}
+
+.loadError {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.loadErrorTitle {
+  font-size: var(--text-title);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (min-width: 48rem) {
+  .header,
+  .main {
+    padding-inline: var(--space-8);
+  }
+
+  .main {
+    padding-top: var(--space-16);
+  }
+}
