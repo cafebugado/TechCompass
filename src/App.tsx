@@ -46,6 +46,13 @@ export function App() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <p className={styles.brand}>
+          <img
+            src="/brand/logo.webp"
+            alt=""
+            width={96}
+            height={96}
+            className={styles.logo}
+          />
           <span className={styles.product}>Bússola Bugada</span>
           <span className={styles.community}>Café Bugado</span>
         </p>
