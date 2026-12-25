@@ -93,7 +93,8 @@ src/
   ui/                 componentes sem regra de negócio
   styles/             tokens.css (cores, espaços, fontes) e global.css
 e2e/                  testes de ponta a ponta
-scripts/              geração da rosa dos ventos e checagem de tamanho
+scripts/              checagem do tamanho do JavaScript
+docs/brand/           logo e mascote em alta resolução, fonte dos arquivos de public/brand
 ```
 
 Regras de dependência: `domain` não importa nada de fora dele, `ui` não

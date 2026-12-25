@@ -87,11 +87,12 @@ export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
 
       <figure className={styles.visual}>
         <img
-          src="/compass-rose.svg"
-          alt=""
-          width={440}
-          height={440}
-          className={styles.rose}
+          src="/brand/mascote.webp"
+          alt="Mascote da Bússola Bugada fazendo joinha e segurando uma bússola"
+          width={768}
+          height={768}
+          fetchPriority="high"
+          className={styles.mascot}
         />
         <figcaption className={styles.caption}>
           <span className={styles.captionTitle}>As 7 áreas do teste</span>
