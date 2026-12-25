@@ -1,0 +1,76 @@
+/*
+ * Tokens do TechCompass. Direção: caderno de campo e cartas de navegação,
+ * com a marca da comunidade Café Bugado (papel, tinta quente e roxo).
+ * Contrastes medidos sobre --color-bg (#faf8f4).
+ */
+:root {
+  /* Cor: rampa neutra quente e um único destaque, o roxo da marca */
+  --color-bg: #faf8f4;
+  --color-card: #ffffff;
+  --color-raised: #f1ede5;
+  --color-hairline: rgb(31 27 22 / 8%);
+  --color-hairline-strong: rgb(31 27 22 / 14%);
+  --color-text: #1f1b16; /* 16,4:1 */
+  --color-text-secondary: #5e554a; /* 6,9:1 */
+  --color-text-muted: #736a5f; /* 5,0:1 */
+  --color-field-border: #8a8174; /* 3,6:1, borda de campo */
+  --color-accent: #6d28d9; /* 6,7:1; branco sobre ele 7,1:1 */
+  --color-accent-strong: #5b21b6;
+  --color-accent-soft: rgb(109 40 217 / 8%);
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+
+  /* Tipografia */
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --text-meta: 0.75rem; /* 12 */
+  --text-small: 0.875rem; /* 14 */
+  --text-body: 1rem; /* 16 */
+  --text-lead: 1.125rem; /* 18 */
+  --text-title: 1.5rem; /* 24 */
+  --text-page: 2rem; /* 32 */
+  --text-hero: 2.5rem; /* 40 */
+
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+
+  /* Espaço: grade de 4 px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Forma */
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-small: 6px;
+  --control-height: 48px;
+  --shadow-small: 0 1px 2px rgb(0 0 0 / 5%);
+
+  /* Movimento: uma curva, poucas durações */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-enter: 320ms;
+
+  --page-width: 70rem;
+  --reading-width: 40rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-title: 2rem; /* 32 */
+    --text-page: 3rem; /* 48 */
+    --text-hero: 3.5rem; /* 56 */
+  }
+}

@@ -1,0 +1,130 @@
+.layout {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.intro {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-6);
+  max-width: var(--reading-width);
+}
+
+.title {
+  font-size: var(--text-hero);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 24rem;
+  margin-top: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+.optional {
+  margin-inline-start: var(--space-1);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.input {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background-color: var(--color-card);
+  transition: border-color var(--duration-fast) var(--ease);
+}
+
+.input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--color-accent);
+}
+
+.input:disabled {
+  background-color: var(--color-raised);
+}
+
+.hint {
+  font-size: var(--text-small);
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-hairline-strong);
+  border-left: 3px solid var(--color-danger);
+  border-radius: var(--radius-control);
+  background-color: var(--color-card);
+  font-size: var(--text-small);
+}
+
+.visual {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+}
+
+.rose {
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  text-align: center;
+}
+
+.captionTitle {
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  .rose {
+    max-width: 24rem;
+  }
+}

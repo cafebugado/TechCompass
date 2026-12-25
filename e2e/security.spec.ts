@@ -53,15 +53,19 @@ test('a CSP do vercel.json não bloqueia nada no fluxo completo', async ({
 
   await page.goto('/')
   await page.getByRole('textbox').fill('octocat')
-  await page.getByRole('button', { name: 'Começar o Teste' }).click()
-  await expect(page.getByAltText('Avatar do Usuário')).toBeVisible()
+  await page.getByRole('button', { name: 'Começar o teste' }).click()
+  await expect(page.getByText('The Octocat')).toBeVisible()
 
   for (let n = 1; n <= 30; n++) {
     await expect(page.getByText(`Pergunta ${n} de 30`)).toBeVisible()
-    await page.locator('.answers-grid').getByRole('button').first().click()
+    await page
+      .getByRole('group', { name: 'Respostas' })
+      .getByRole('button')
+      .first()
+      .click()
   }
 
-  await page.getByRole('button', { name: /Plano de Estudos/ }).click()
+  await page.getByRole('button', { name: /Plano de estudos/ }).click()
   await expect(page.getByRole('heading', { name: 'Passo 1' })).toBeVisible()
 
   expect(violations).toEqual([])

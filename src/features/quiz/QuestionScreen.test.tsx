@@ -53,7 +53,7 @@ describe('QuestionScreen', () => {
     expect(screen.getByRole('button', { pressed: true })).toHaveTextContent(
       question.answers[3]?.text ?? '',
     )
-    expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
     expect(screen.getByRole('progressbar')).toHaveAttribute(
       'aria-valuenow',
       '1',

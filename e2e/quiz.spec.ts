@@ -8,11 +8,11 @@ const progress = (page: Page, n: number) =>
   page.getByText(`Pergunta ${n} de ${TOTAL}`)
 
 const answers = (page: Page) =>
-  page.locator('.answers-grid').getByRole('button')
+  page.getByRole('group', { name: 'Respostas' }).getByRole('button')
 
 async function startAsVisitor(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Começar o Teste' }).click()
+  await page.getByRole('button', { name: 'Começar o teste' }).click()
   await expect(progress(page, 1)).toBeVisible()
 }
 
@@ -66,18 +66,18 @@ test('recarregar no resultado mostra o resultado (C4)', async ({ page }) => {
     timeout: 5_000,
   })
   await expect(
-    page.getByRole('button', { name: 'Refazer o Teste' }),
+    page.getByRole('button', { name: 'Refazer o teste' }),
   ).toBeVisible()
 })
 
 test('o teste inteiro pode ser feito só com teclado', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Começar o Teste' }).focus()
+  await page.getByRole('button', { name: 'Começar o teste' }).focus()
   await page.keyboard.press('Enter')
 
   for (let n = 1; n <= TOTAL; n++) {
     await expect(progress(page, n)).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2 })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')
   }

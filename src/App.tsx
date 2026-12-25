@@ -1,5 +1,5 @@
-import { Analytics } from '@vercel/analytics/react'
 import { lazy, Suspense, useEffect, useState } from 'react'
+import styles from './App.module.css'
 import { QUESTIONS } from './domain/questions'
 import { rankCareers } from './domain/scoring'
 import type { Profile } from './domain/types'
@@ -7,7 +7,12 @@ import { QuestionScreen } from './features/quiz/QuestionScreen'
 import { useQuiz } from './features/quiz/useQuiz'
 import { StartScreen } from './features/start/StartScreen'
 import { loadSession, saveSession } from './lib/storage'
-import { UserInfoHeader } from './ui/UserInfoHeader'
+import { ProfileBadge } from './ui/ProfileBadge'
+
+// Métricas não precisam bloquear a primeira tela.
+const Analytics = lazy(() =>
+  import('@vercel/analytics/react').then((m) => ({ default: m.Analytics })),
+)
 
 // Fora do JavaScript inicial: só é necessária ao fim do teste.
 const ResultsScreen = lazy(() =>
@@ -38,12 +43,18 @@ export function App() {
   }
 
   return (
-    <div className="app-container">
-      {profile && (
-        <UserInfoHeader name={profile.name} avatarUrl={profile.avatarUrl} />
-      )}
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <p className={styles.brand}>
+          <span className={styles.product}>TechCompass</span>
+          <span className={styles.community}>Café Bugado</span>
+        </p>
+        {profile && (
+          <ProfileBadge name={profile.name} avatarUrl={profile.avatarUrl} />
+        )}
+      </header>
 
-      <div className="fade-in">
+      <main className={styles.main} key={state.screen}>
         {state.screen === 'start' && (
           <StartScreen
             savedUsername={profile?.login ?? ''}
@@ -63,9 +74,7 @@ export function App() {
         )}
 
         {state.screen === 'results' && (
-          <Suspense
-            fallback={<p className="results-loading-text">Carregando...</p>}
-          >
+          <Suspense fallback={<p className={styles.loading}>Carregando</p>}>
             <ResultsScreen
               ranking={rankCareers(QUESTIONS, state.selected)}
               profileName={profile?.name ?? null}
@@ -73,8 +82,10 @@ export function App() {
             />
           </Suspense>
         )}
-      </div>
-      <Analytics />
+      </main>
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
     </div>
   )
 }

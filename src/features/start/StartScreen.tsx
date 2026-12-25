@@ -1,17 +1,9 @@
-import { useState, type FormEvent } from 'react'
-import type { Profile } from '../../domain/types'
-import { fetchProfile, type ProfileError } from './github'
-
-const ERROR_TEXT: Record<ProfileError, string> = {
-  not_found:
-    'Não encontramos esse usuário no GitHub. Confira o nome ou continue sem GitHub.',
-  rate_limited:
-    'O GitHub limitou as consultas por agora. Tente mais tarde ou continue sem GitHub.',
-  network:
-    'Não foi possível falar com o GitHub. Verifique sua conexão ou continue sem GitHub.',
-  unexpected:
-    'O GitHub não respondeu como esperado. Tente de novo ou continue sem GitHub.',
-}
+import { useId, useState, type FormEvent } from 'react'
+import { CAREER_SHORT_NAMES } from '../../domain/career-names'
+import { CAREERS, type Profile } from '../../domain/types'
+import { Button } from '../../ui/Button'
+import { Spinner } from '../../ui/Spinner'
+import styles from './StartScreen.module.css'
 
 interface StartScreenProps {
   savedUsername: string
@@ -20,8 +12,10 @@ interface StartScreenProps {
 
 export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
   const [username, setUsername] = useState(savedUsername)
-  const [error, setError] = useState<ProfileError | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const inputId = useId()
+  const hintId = useId()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,57 +27,81 @@ export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
 
     setError(null)
     setIsLoading(true)
+    // Carregados só quando há usuário para buscar, fora do JavaScript inicial.
+    const [{ fetchProfile }, { PROFILE_ERROR_TEXT }] = await Promise.all([
+      import('./github'),
+      import('./profile-errors'),
+    ])
     const result = await fetchProfile(trimmed)
     if (result.ok) {
       onStart(result.profile)
       return
     }
-    setError(result.error)
+    setError(PROFILE_ERROR_TEXT[result.error])
     setIsLoading(false)
   }
 
   return (
-    <form className="start-screen" onSubmit={handleSubmit}>
-      <h1 className="start-title">Descubra sua Carreira em Tecnologia!</h1>
-      <p className="start-subtitle">
-        Opcional: digite seu usuário do GitHub para personalizar a experiência.
-      </p>
+    <div className={styles.layout}>
+      <form className={styles.intro} onSubmit={handleSubmit}>
+        <h1 className={styles.title}>Por qual área da tecnologia começar</h1>
+        <p className={styles.lead}>
+          São 30 perguntas sobre o que você gosta de fazer. No fim, você vê a
+          área que mais combina com você e as duas seguintes.
+        </p>
 
-      <div className="github-input-container">
-        <input
-          type="text"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          placeholder="Seu username do GitHub"
-          className="github-input"
-          disabled={isLoading}
-        />
+        <div className={styles.field}>
+          <label htmlFor={inputId} className={styles.label}>
+            Usuário do GitHub <span className={styles.optional}>opcional</span>
+          </label>
+          <input
+            id={inputId}
+            type="text"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-describedby={hintId}
+            className={styles.input}
+            disabled={isLoading}
+          />
+          <p id={hintId} className={styles.hint}>
+            Usamos só o nome e a foto do seu perfil público, para personalizar a
+            tela.
+          </p>
+        </div>
+
         {error && (
-          <div className="github-error" role="alert">
-            <p>{ERROR_TEXT[error]}</p>
-            <button
-              type="button"
-              onClick={() => onStart(null)}
-              className="skip-github-btn"
-            >
-              Continuar sem GitHub
-            </button>
+          <div className={styles.error} role="alert">
+            <p>{error}</p>
+            <Button onClick={() => onStart(null)}>Continuar sem GitHub</Button>
           </div>
         )}
-      </div>
 
-      <div className="start-btn-container">
-        <button type="submit" disabled={isLoading} className="start-btn">
-          {isLoading ? (
-            <>
-              <span className="loader" />
-              Carregando...
-            </>
-          ) : (
-            'Começar o Teste'
-          )}
-        </button>
-      </div>
-    </form>
+        <Button type="submit" variant="primary" disabled={isLoading}>
+          {isLoading && <Spinner />}
+          {isLoading ? 'Buscando perfil' : 'Começar o teste'}
+        </Button>
+      </form>
+
+      <figure className={styles.visual}>
+        <img
+          src="/compass-rose.svg"
+          alt=""
+          width={440}
+          height={440}
+          className={styles.rose}
+        />
+        <figcaption className={styles.caption}>
+          <span className={styles.captionTitle}>As 7 áreas do teste</span>
+          <ul className={styles.areas}>
+            {CAREERS.map((career) => (
+              <li key={career}>{CAREER_SHORT_NAMES[career]}</li>
+            ))}
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
   )
 }
