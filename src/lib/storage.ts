@@ -2,8 +2,10 @@ import { z } from 'zod/mini'
 import { initialQuiz, isResumable, type QuizState } from '../domain/quiz'
 import type { Profile, Question } from '../domain/types'
 
-// A chave mantém o nome antigo do app para não apagar o progresso salvo.
-export const STORAGE_KEY = 'techcompass:v1'
+// O prefixo mantém o nome antigo do app. O número muda quando as perguntas
+// mudam, porque as respostas salvas são índices e deixariam de fazer sentido.
+export const STORAGE_KEY = 'techcompass:v2'
+const LEGACY_KEYS = ['techcompass:v1']
 const LEGACY_DATABASE = 'TechCompassDB'
 
 export interface Session {
@@ -14,7 +16,7 @@ export interface Session {
 export const emptySession: Session = { quiz: initialQuiz, profile: null }
 
 const storedSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   screen: z.enum(['start', 'question', 'results']),
   index: z.int().check(z.nonnegative()),
   selected: z.array(z.int().check(z.nonnegative())),
@@ -59,7 +61,7 @@ export function saveSession(
   try {
     getStorage().setItem(
       STORAGE_KEY,
-      JSON.stringify({ version: 1, ...session.quiz, profile: session.profile }),
+      JSON.stringify({ version: 2, ...session.quiz, profile: session.profile }),
     )
   } catch {
     // Sem armazenamento, o teste funciona normalmente; só não é retomado.
@@ -67,14 +69,22 @@ export function saveSession(
 }
 
 /**
- * Apaga o banco IndexedDB das versões anteriores. Testes em andamento nele
- * não são migrados.
+ * Apaga o progresso salvo pelas versões anteriores: o banco IndexedDB da
+ * primeira versão e as chaves de perguntas antigas. Nada disso é migrado.
  */
-export function removeLegacyDatabase(): void {
+export function removeLegacyData(
+  getStorage: GetStorage = browserStorage,
+): void {
   try {
     if (typeof indexedDB !== 'undefined')
       indexedDB.deleteDatabase(LEGACY_DATABASE)
   } catch {
     // Nada a fazer: o banco antigo não interfere no funcionamento.
+  }
+  try {
+    const storage = getStorage()
+    for (const key of LEGACY_KEYS) storage.removeItem(key)
+  } catch {
+    // Sem armazenamento, não há o que apagar.
   }
 }

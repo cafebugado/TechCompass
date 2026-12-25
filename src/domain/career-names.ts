@@ -4,9 +4,11 @@ import type { Career } from './types'
 export const CAREER_SHORT_NAMES: Record<Career, string> = {
   frontend: 'Front-End',
   backend: 'Back-End',
-  data: 'Dados e IA',
+  data: 'Dados',
+  ai: 'IA',
   security: 'Segurança',
   devops: 'DevOps',
+  qa: 'QA',
   gamedev: 'Jogos',
   uiux: 'UI/UX',
 }
