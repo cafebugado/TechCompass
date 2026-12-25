@@ -1,6 +1,7 @@
 import { z } from 'zod/mini'
 import { initialQuiz, isResumable, type QuizState } from '../domain/quiz'
-import type { Profile, Question } from '../domain/types'
+import { ANSWER_COUNTS } from '../domain/quiz-shape'
+import type { Profile } from '../domain/types'
 
 // O prefixo mantém o nome antigo do app. O número muda quando as perguntas
 // mudam, porque as respostas salvas são índices e deixariam de fazer sentido.
@@ -35,10 +36,7 @@ type GetStorage = () => Storage
 const browserStorage: GetStorage = () => window.localStorage
 
 /** Lê a sessão salva. Qualquer dado ausente, quebrado ou incoerente recomeça o teste. */
-export function loadSession(
-  questions: readonly Question[],
-  getStorage: GetStorage = browserStorage,
-): Session {
+export function loadSession(getStorage: GetStorage = browserStorage): Session {
   try {
     const raw = getStorage().getItem(STORAGE_KEY)
     if (raw === null) return emptySession
@@ -48,7 +46,7 @@ export function loadSession(
 
     const { screen, index, selected, profile } = parsed.data
     const quiz: QuizState = { screen, index, selected }
-    return isResumable(quiz, questions) ? { quiz, profile } : emptySession
+    return isResumable(quiz, ANSWER_COUNTS) ? { quiz, profile } : emptySession
   } catch {
     return emptySession
   }
