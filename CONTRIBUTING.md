@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado por ajudar o TechCompass. Este guia explica o fluxo de trabalho e as
+Obrigado por ajudar a Bússola Bugada. Este guia explica o fluxo de trabalho e as
 regras do projeto. Para rodar o app, veja o [README](README.md).
 
 ## Antes de começar
