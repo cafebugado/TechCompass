@@ -2,8 +2,10 @@ export const CAREERS = [
   'frontend',
   'backend',
   'data',
+  'ai',
   'security',
   'devops',
+  'qa',
   'gamedev',
   'uiux',
 ] as const

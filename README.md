@@ -1,11 +1,12 @@
-# TechCompass
+# Bússola Bugada
 
 Teste de carreira em tecnologia para quem está começando. São 30 perguntas
-sobre o que você gosta de fazer, e o resultado indica qual de sete áreas
-combina mais com você: Front-End, Back-End, Dados e IA, Segurança, DevOps,
-Jogos e UI/UX.
+sobre o que você gosta de fazer, e o resultado indica qual de nove áreas
+combina mais com você: Front-End e Mobile, Back-End, Dados, IA aplicada,
+Segurança, DevOps e Cloud, QA, Jogos e UI/UX.
 
-Projeto da comunidade [Café Bugado](https://www.cafebugado.com.br).
+Projeto da comunidade [Café Bugado](https://www.cafebugado.com.br). Antes se
+chamava TechCompass, nome que o repositório ainda usa.
 
 O resultado é um ponto de partida para estudar, não uma avaliação
 profissional.
@@ -15,7 +16,7 @@ profissional.
 - Faz as 30 perguntas, uma por tela, com opção de voltar e trocar a resposta.
 - Guarda o progresso no navegador: recarregar a página retoma de onde parou.
 - Mostra a área principal, as duas seguintes no ranking e uma rosa dos ventos
-  com as sete áreas.
+  com as nove áreas.
 - Aceita, opcionalmente, um usuário do GitHub para mostrar nome e foto no
   topo. Nada disso é enviado para a IA.
 - Gera, com o Gemini, um plano de estudos e um texto sobre um dia de trabalho
@@ -80,7 +81,8 @@ api/
 src/
   App.tsx             escolhe a tela e conecta as features
   domain/             regras puras, sem React e sem rede
-    questions.ts      as 30 perguntas e seus pontos
+    questions.ts      as 30 perguntas e seus pontos, baixadas à parte
+    quiz-shape.ts     quantas respostas tem cada pergunta
     careers.ts        textos de cada área
     scoring.ts        cálculo do ranking
     quiz.ts           estado do teste (reducer)
@@ -88,11 +90,12 @@ src/
     start/            tela inicial e busca do perfil no GitHub
     quiz/             tela de pergunta
     results/          tela de resultado e conteúdo da IA
-  lib/storage.ts      progresso salvo no localStorage
+  lib/                progresso salvo no localStorage e carregamento das perguntas
   ui/                 componentes sem regra de negócio
   styles/             tokens.css (cores, espaços, fontes) e global.css
 e2e/                  testes de ponta a ponta
-scripts/              geração da rosa dos ventos e checagem de tamanho
+scripts/              checagem do tamanho do JavaScript
+docs/brand/           logo e mascote em alta resolução, fonte dos arquivos de public/brand
 ```
 
 Regras de dependência: `domain` não importa nada de fora dele, `ui` não
@@ -117,9 +120,10 @@ abaixo de `CLOSE_SCORE_GAP` (0,25), a tela avisa que elas ficaram próximas.
 
 Os testes em `src/domain/scoring.test.ts` garantem que:
 
-- em 20 mil testes ao acaso, cada área vence entre 10% e 19% das vezes;
+- em 20 mil testes ao acaso, cada área vence entre 0,7 e 1,33 vez a sua parte
+  justa (com 9 áreas, entre 7,8% e 14,8% das vezes);
 - quem sempre escolhe a resposta mais forte de uma área recebe essa área, nas
-  sete.
+  nove.
 
 ## Como adicionar ou mudar uma pergunta
 
@@ -128,13 +132,17 @@ Os testes em `src/domain/scoring.test.ts` garantem que:
 2. Use só as áreas de `CAREERS` em `src/domain/types.ts`. Toda resposta precisa
    de ao menos um ponto.
 3. Rode `pnpm test`. Se os testes de equilíbrio falharem, ajuste os pontos;
-   não mude os limites do teste.
-4. Se mudar a quantidade de perguntas, atualize o teste que confere o total em
-   `src/domain/questions.test.ts`.
+   não mude os limites do teste. Para ver a tabela de equilíbrio de cada área,
+   rode `node docs/revisao-perguntas/simular.ts`.
+4. Se mudar a quantidade de perguntas ou de respostas, atualize
+   `ANSWER_COUNTS` em `src/domain/quiz-shape.ts` e o teste que confere o total em
+   `src/domain/questions.test.ts`. As perguntas ficam fora do JavaScript
+   inicial, e `ANSWER_COUNTS` permite validar o progresso salvo sem baixá-las.
 
 O progresso salvo guarda o índice das respostas. Mudar a ordem ou a quantidade
-de respostas de uma pergunta altera o resultado de quem está no meio do teste;
-registre isso no PR.
+de respostas de uma pergunta altera o resultado de quem está no meio do teste.
+Nesse caso, aumente o número em `STORAGE_KEY` (`src/lib/storage.ts`), coloque a
+chave antiga em `LEGACY_KEYS` e use `feat!` no commit.
 
 ## Deploy
 

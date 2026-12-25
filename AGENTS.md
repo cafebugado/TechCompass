@@ -1,4 +1,4 @@
-# TechCompass
+# Bússola Bugada
 
 Teste de carreira em tecnologia para iniciantes. React, Vite, TypeScript e uma
 função da Vercel para a IA.
