@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CAREER_SHORT_NAMES } from '../../domain/career-names'
 import { CAREER_INFO } from '../../domain/careers'
 import type { RankedCareer } from '../../domain/scoring'
 import { ResultsScreen } from './ResultsScreen'
@@ -11,7 +12,9 @@ const ranking: RankedCareer[] = [
   { career: 'security', score: 0.5 },
   { career: 'devops', score: 0 },
   { career: 'uiux', score: -0.5 },
+  { career: 'ai', score: -0.7 },
   { career: 'frontend', score: -1 },
+  { career: 'qa', score: -1.5 },
   { career: 'gamedev', score: -2 },
 ]
 
@@ -31,8 +34,8 @@ function renderResults(rank = ranking, profileName: string | null = null) {
 }
 
 const planButton = () =>
-  screen.getByRole('button', { name: /Plano de Estudos/ })
-const dayButton = () => screen.getByRole('button', { name: /Dia de Trabalho/ })
+  screen.getByRole('button', { name: /Plano de estudos/ })
+const dayButton = () => screen.getByRole('button', { name: /dia de trabalho/i })
 
 describe('ResultsScreen', () => {
   beforeEach(() => {
@@ -58,6 +61,16 @@ describe('ResultsScreen', () => {
     expect(screen.getByText(/não uma avaliação profissional/)).toBeVisible()
   })
 
+  it('desenha a rosa com as 9 áreas e a agulha na principal', () => {
+    renderResults()
+    const rose = screen.getByRole('img', {
+      name: /9 áreas\. A agulha aponta para Dados; em seguida vêm Back-End e Segurança/,
+    })
+    for (const name of Object.values(CAREER_SHORT_NAMES)) {
+      expect(within(rose).getByText(name)).toBeInTheDocument()
+    }
+  })
+
   it('avisa quando as duas primeiras áreas ficam próximas', () => {
     const close = ranking.map((r, i) => (i === 1 ? { ...r, score: 1.9 } : r))
     renderResults(close)
@@ -79,7 +92,7 @@ describe('ResultsScreen', () => {
       await screen.findByRole('heading', { name: 'Passo 1' }),
     ).toBeVisible()
     expect(screen.getByText('Aprenda SQL')).toBeVisible()
-    expect(screen.getByText(/gerado por IA/)).toBeVisible()
+    expect(screen.getByText(/gerado por IA/i)).toBeVisible()
   })
 
   it('não cria elementos a partir de HTML vindo da IA', async () => {
@@ -93,8 +106,10 @@ describe('ResultsScreen', () => {
     await user.click(planButton())
     await screen.findByText(/Olá/)
 
-    expect(document.querySelector('.content-text img')).toBeNull()
-    expect(document.querySelector('.content-text script')).toBeNull()
+    // A tela de resultado não tem imagens próprias: a rosa é SVG.
+    expect(document.querySelector('img')).toBeNull()
+    expect(document.body.querySelector('script')).toBeNull()
+    expect(screen.getByText(/onerror/)).toBeInTheDocument()
     expect(onerror).not.toHaveBeenCalled()
   })
 

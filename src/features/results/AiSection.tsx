@@ -1,4 +1,6 @@
 import type { Career } from '../../domain/types'
+import { Button } from '../../ui/Button'
+import styles from './AiSection.module.css'
 import { CareerContent } from './CareerContent'
 import { useCareerContent } from './useCareerContent'
 
@@ -10,34 +12,32 @@ export function AiSection({ career }: AiSectionProps) {
   const ai = useCareerContent(career)
 
   return (
-    <div className="gemini-section">
-      <h3 className="gemini-title">Explore mais com IA</h3>
-      <p className="gemini-subtitle">
-        Use a IA do Gemini para aprofundar seu conhecimento sobre esta carreira.
+    <section className={styles.section}>
+      <h2 className={styles.heading}>Aprofunde com IA</h2>
+      <p className={styles.intro}>
+        O Gemini escreve um plano de estudos ou um dia de trabalho nesta área.
       </p>
 
-      <div className="gemini-buttons">
-        <button
-          type="button"
+      <div className={styles.actions}>
+        <Button
           onClick={() => ai.show('study-plan')}
           disabled={ai.isLoading}
-          className="gemini-btn plan-btn"
+          aria-pressed={ai.active === 'study-plan'}
         >
-          ✨ Gerar Plano de Estudos
-        </button>
-        <button
-          type="button"
+          Plano de estudos
+        </Button>
+        <Button
           onClick={() => ai.show('day-in-life')}
           disabled={ai.isLoading}
-          className="gemini-btn day-btn"
+          aria-pressed={ai.active === 'day-in-life'}
         >
-          ✨ Simular um Dia de Trabalho
-        </button>
+          Um dia de trabalho
+        </Button>
       </div>
 
       {ai.active && ai.content && (
         <CareerContent kind={ai.active} state={ai.content} onRetry={ai.retry} />
       )}
-    </div>
+    </section>
   )
 }

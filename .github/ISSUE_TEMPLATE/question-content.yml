@@ -1,0 +1,25 @@
+name: Pergunta ou área
+description: Sugira mudança em uma pergunta, resposta, ponto ou área
+labels: [conteúdo]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: Pergunta afetada
+      description: Número e texto da pergunta, ou "nova".
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Mudança sugerida
+      description: O texto novo e, se souber, os pontos de cada resposta.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Por quê
+      description: O que está desatualizado, confuso ou injusto hoje.
+    validations:
+      required: true

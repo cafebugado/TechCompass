@@ -1,0 +1,60 @@
+.rose {
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  overflow: visible;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.25;
+}
+
+.minor,
+.major {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+}
+
+.major {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.ink {
+  fill: var(--color-text);
+}
+
+.paper {
+  fill: var(--color-card);
+  stroke: var(--color-text);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+/* 20 unidades: cerca de 12 px na menor largura de tela, 320 px. */
+.label,
+.labelActive {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  fill: var(--color-text-secondary);
+}
+
+.labelActive {
+  fill: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.needle {
+  fill: var(--color-accent);
+  stroke: var(--color-card);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.pivot {
+  fill: var(--color-card);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
