@@ -2,6 +2,7 @@ import { z } from 'zod/mini'
 import { initialQuiz, isResumable, type QuizState } from '../domain/quiz'
 import type { Profile, Question } from '../domain/types'
 
+// A chave mantém o nome antigo do app para não apagar o progresso salvo.
 export const STORAGE_KEY = 'techcompass:v1'
 const LEGACY_DATABASE = 'TechCompassDB'
 

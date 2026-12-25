@@ -1,11 +1,12 @@
-# TechCompass
+# Bússola Bugada
 
 Teste de carreira em tecnologia para quem está começando. São 30 perguntas
 sobre o que você gosta de fazer, e o resultado indica qual de sete áreas
 combina mais com você: Front-End, Back-End, Dados e IA, Segurança, DevOps,
 Jogos e UI/UX.
 
-Projeto da comunidade [Café Bugado](https://www.cafebugado.com.br).
+Projeto da comunidade [Café Bugado](https://www.cafebugado.com.br). Antes se
+chamava TechCompass, nome que o repositório ainda usa.
 
 O resultado é um ponto de partida para estudar, não uma avaliação
 profissional.

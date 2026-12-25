@@ -46,7 +46,7 @@ export function App() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <p className={styles.brand}>
-          <span className={styles.product}>TechCompass</span>
+          <span className={styles.product}>Bússola Bugada</span>
           <span className={styles.community}>Café Bugado</span>
         </p>
         {profile && (
