@@ -18,12 +18,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-
-    // Temporário: o código ainda é .jsx e migra para TypeScript na fase 2.
-    // Arquivos .ts já são checados; os .js/.jsx só têm os tipos inferidos.
-    "allowJs": true,
-    "checkJs": false
+    "noUncheckedSideEffectImports": true
   },
   "include": ["src"]
 }
