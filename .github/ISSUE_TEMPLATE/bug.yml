@@ -1,0 +1,31 @@
+name: Problema
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: Descreva o problema e o que você esperava ver.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra a página inicial
+        2. Clique em "Começar o teste"
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Aparelho e navegador
+      placeholder: Android 15, Chrome 140
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas ou mensagens de erro
+      description: Não cole chaves, senhas ou dados pessoais.
