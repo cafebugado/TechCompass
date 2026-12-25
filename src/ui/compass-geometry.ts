@@ -8,7 +8,7 @@ export const ROSE = {
   maxSpoke: 104,
   // Enquadramento justo nos rótulos com nomes longos em cima e embaixo e
   // curtos nas laterais (ver ROSE_ORDER na tela de resultado).
-  viewBox: '-200 -152 405 292',
+  viewBox: '-200 -152 405 300',
 } as const
 
 type Point = readonly [number, number]

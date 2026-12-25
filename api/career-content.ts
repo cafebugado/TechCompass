@@ -6,18 +6,22 @@ export const CAREER_KEYS = [
   'frontend',
   'backend',
   'data',
+  'ai',
   'security',
   'devops',
+  'qa',
   'gamedev',
   'uiux',
 ] as const
 
-const CAREER_TITLES: Record<(typeof CAREER_KEYS)[number], string> = {
-  frontend: 'Desenvolvimento Front-End',
+export const CAREER_TITLES: Record<(typeof CAREER_KEYS)[number], string> = {
+  frontend: 'Desenvolvimento Front-End e Mobile',
   backend: 'Desenvolvimento Back-End',
-  data: 'Ciência de Dados e IA',
+  data: 'Análise e Engenharia de Dados',
+  ai: 'IA Aplicada',
   security: 'Segurança da Informação',
-  devops: 'Infraestrutura e DevOps',
+  devops: 'DevOps e Cloud',
+  qa: 'Qualidade de Software (QA)',
   gamedev: 'Desenvolvimento de Jogos',
   uiux: 'Design de UI/UX',
 }

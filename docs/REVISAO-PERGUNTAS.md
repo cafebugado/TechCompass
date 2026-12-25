@@ -1,11 +1,9 @@
 # Revisão das perguntas e das áreas
 
-Proposta para revisão da comunidade. Nada aqui está no app ainda: depois que
-este documento for aprovado, um PR separado leva as perguntas para o código.
-
-Os dados da proposta ficam em
-[revisao-perguntas/perguntas.json](revisao-perguntas/perguntas.json). Para
-conferir o equilíbrio depois de mudar qualquer resposta ou ponto:
+Revisão aprovada e aplicada no app. As perguntas ficam em
+[src/domain/questions.ts](../src/domain/questions.ts), e os textos das áreas em
+[src/domain/careers.ts](../src/domain/careers.ts). Para conferir o equilíbrio
+depois de mudar qualquer resposta ou ponto:
 
 ```bash
 node docs/revisao-perguntas/simular.ts
@@ -439,17 +437,19 @@ pergunta para pergunta, para não criar padrão.
 | C. Jogos que marcaram a infância de alguém                   | Jogos 3              |
 | D. Uma IA que ajuda as pessoas sem enganá-las                | IA 3                 |
 
-## O que muda no código, no PR seguinte
+## O que mudou no código
 
-- `src/domain/types.ts` ganha `ai` e `qa`. Questões, áreas, nomes curtos e a
-  função de IA (`api/career-content.ts`) passam a usar os mesmos títulos.
-- Os limites do teste de equilíbrio ficam relativos ao número de áreas, de
+- `src/domain/types.ts` ganhou `ai` e `qa`. A interface e a função de IA
+  (`api/career-content.ts`) usam os mesmos títulos, e um teste garante isso.
+- Os limites do teste de equilíbrio ficaram relativos ao número de áreas, de
   0,7/N a 1,33/N.
-- A rosa dos ventos passa a ter 9 pontas. Os rótulos precisam caber em 320 px.
-- O progresso salvo muda para a chave `techcompass:v2`. Quem estiver no meio
-  do teste recomeça, por isso o commit leva `!` e gera versão major.
-- As perguntas passam a ser carregadas só quando o teste começa, para o
-  JavaScript inicial continuar abaixo de 85 KB.
+- A rosa dos ventos tem 9 pontas, com os nomes curtos nas laterais para caber
+  em 320 px.
+- O progresso salvo usa a chave `techcompass:v2`, e a chave `v1` é apagada.
+  Quem estava no meio do teste recomeça.
+- Feito em seguida, em PR separado: as perguntas saíram do JavaScript inicial
+  e são baixadas à parte quando a página abre. O JavaScript inicial foi de
+  84,96 KB para 81,06 KB.
 
 ## Pontos para a comunidade decidir
 

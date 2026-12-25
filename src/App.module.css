@@ -54,6 +54,17 @@
   color: var(--color-text-muted);
 }
 
+.loadError {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.loadErrorTitle {
+  font-size: var(--text-title);
+}
+
 @keyframes enter {
   from {
     opacity: 0;
