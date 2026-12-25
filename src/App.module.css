@@ -19,9 +19,14 @@
 
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   flex: none;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
 }
 
 .product {
@@ -47,6 +52,17 @@
 
 .loading {
   color: var(--color-text-muted);
+}
+
+.loadError {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.loadErrorTitle {
+  font-size: var(--text-title);
 }
 
 @keyframes enter {

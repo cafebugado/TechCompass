@@ -1,8 +1,12 @@
 import { z } from 'zod/mini'
 import { initialQuiz, isResumable, type QuizState } from '../domain/quiz'
-import type { Profile, Question } from '../domain/types'
+import { ANSWER_COUNTS } from '../domain/quiz-shape'
+import type { Profile } from '../domain/types'
 
-export const STORAGE_KEY = 'techcompass:v1'
+// O prefixo mantém o nome antigo do app. O número muda quando as perguntas
+// mudam, porque as respostas salvas são índices e deixariam de fazer sentido.
+export const STORAGE_KEY = 'techcompass:v2'
+const LEGACY_KEYS = ['techcompass:v1']
 const LEGACY_DATABASE = 'TechCompassDB'
 
 export interface Session {
@@ -13,7 +17,7 @@ export interface Session {
 export const emptySession: Session = { quiz: initialQuiz, profile: null }
 
 const storedSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   screen: z.enum(['start', 'question', 'results']),
   index: z.int().check(z.nonnegative()),
   selected: z.array(z.int().check(z.nonnegative())),
@@ -32,10 +36,7 @@ type GetStorage = () => Storage
 const browserStorage: GetStorage = () => window.localStorage
 
 /** Lê a sessão salva. Qualquer dado ausente, quebrado ou incoerente recomeça o teste. */
-export function loadSession(
-  questions: readonly Question[],
-  getStorage: GetStorage = browserStorage,
-): Session {
+export function loadSession(getStorage: GetStorage = browserStorage): Session {
   try {
     const raw = getStorage().getItem(STORAGE_KEY)
     if (raw === null) return emptySession
@@ -45,7 +46,7 @@ export function loadSession(
 
     const { screen, index, selected, profile } = parsed.data
     const quiz: QuizState = { screen, index, selected }
-    return isResumable(quiz, questions) ? { quiz, profile } : emptySession
+    return isResumable(quiz, ANSWER_COUNTS) ? { quiz, profile } : emptySession
   } catch {
     return emptySession
   }
@@ -58,7 +59,7 @@ export function saveSession(
   try {
     getStorage().setItem(
       STORAGE_KEY,
-      JSON.stringify({ version: 1, ...session.quiz, profile: session.profile }),
+      JSON.stringify({ version: 2, ...session.quiz, profile: session.profile }),
     )
   } catch {
     // Sem armazenamento, o teste funciona normalmente; só não é retomado.
@@ -66,14 +67,22 @@ export function saveSession(
 }
 
 /**
- * Apaga o banco IndexedDB das versões anteriores. Testes em andamento nele
- * não são migrados.
+ * Apaga o progresso salvo pelas versões anteriores: o banco IndexedDB da
+ * primeira versão e as chaves de perguntas antigas. Nada disso é migrado.
  */
-export function removeLegacyDatabase(): void {
+export function removeLegacyData(
+  getStorage: GetStorage = browserStorage,
+): void {
   try {
     if (typeof indexedDB !== 'undefined')
       indexedDB.deleteDatabase(LEGACY_DATABASE)
   } catch {
     // Nada a fazer: o banco antigo não interfere no funcionamento.
+  }
+  try {
+    const storage = getStorage()
+    for (const key of LEGACY_KEYS) storage.removeItem(key)
+  } catch {
+    // Sem armazenamento, não há o que apagar.
   }
 }
