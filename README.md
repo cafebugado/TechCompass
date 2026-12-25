@@ -6,7 +6,9 @@ combina mais com você: Front-End e Mobile, Back-End, Dados, IA aplicada,
 Segurança, DevOps e Cloud, QA, Jogos e UI/UX.
 
 Projeto da comunidade [Café Bugado](https://www.cafebugado.com.br). Antes se
-chamava TechCompass, nome que o repositório ainda usa.
+chamava TechCompass.
+
+No ar em https://bussola.cafebugado.com.br.
 
 O resultado é um ponto de partida para estudar, não uma avaliação
 profissional.
@@ -29,8 +31,8 @@ Requisitos: Node 22.12 ou superior e pnpm. A versão do pnpm está fixada em
 automaticamente.
 
 ```bash
-git clone https://github.com/cafebugado/TechCompass.git
-cd TechCompass
+git clone https://github.com/cafebugado/bussola-bugada.git
+cd bussola-bugada
 pnpm install
 pnpm dev
 ```
@@ -146,8 +148,8 @@ chave antiga em `LEGACY_KEYS` e use `feat!` no commit.
 
 ## Deploy
 
-O projeto é publicado na Vercel. Cada PR ganha um preview, e a `main` vai para
-produção.
+O projeto é publicado na Vercel, no projeto `bussola-bugada`. Cada PR ganha
+um preview, e a `main` vai para produção em https://bussola.cafebugado.com.br.
 
 Variáveis em Settings > Environment Variables:
 
