@@ -43,7 +43,7 @@ export function rankCareers(
 /**
  * Diferença de pontuação (em desvios-padrão) abaixo da qual a primeira e a
  * segunda área são apresentadas como próximas. Em 20 mil testes respondidos ao
- * acaso, isso acontece em 26% deles; com 0,5 seriam 48%, e o aviso perderia o
+ * acaso, isso acontece em 28% deles; com 0,5 seriam 49%, e o aviso perderia o
  * sentido.
  */
 export const CLOSE_SCORE_GAP = 0.25
