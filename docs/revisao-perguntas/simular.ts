@@ -3,15 +3,11 @@
  * (src/domain/scoring.ts), generalizada para qualquer lista de áreas.
  * Uso: node docs/revisao-perguntas/simular.ts
  */
-import { readFileSync } from 'node:fs'
+import { QUESTIONS } from '../../src/domain/questions.ts'
 
-interface Answer {
-  text: string
-  points: Record<string, number>
-}
 interface Question {
   text: string
-  answers: Answer[]
+  answers: { text: string; points: Partial<Record<string, number>> }[]
 }
 
 const AREAS = [
@@ -28,9 +24,7 @@ const AREAS = [
 const SEED = 20261224
 const RUNS = 20_000
 
-const questions: Question[] = JSON.parse(
-  readFileSync(new URL('./perguntas.json', import.meta.url), 'utf8'),
-)
+const questions: readonly Question[] = QUESTIONS
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0

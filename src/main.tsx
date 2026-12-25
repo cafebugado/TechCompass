@@ -2,12 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import './styles/global.css'
-import { removeLegacyDatabase } from './lib/storage'
+import { removeLegacyData } from './lib/storage'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Elemento #root não encontrado em index.html')
 
-removeLegacyDatabase()
+removeLegacyData()
 
 createRoot(root).render(
   <StrictMode>

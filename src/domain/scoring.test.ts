@@ -26,7 +26,7 @@ function strongestAnswers(question: Question, career: Career): number[] {
 }
 
 describe('rankCareers', () => {
-  it('distribui respostas ao acaso de forma equilibrada entre as 7 áreas', () => {
+  it('distribui respostas ao acaso de forma equilibrada entre as áreas', () => {
     const random = seededRandom(SEED)
     const runs = 20_000
     const wins = new Map<Career, number>()
@@ -44,8 +44,9 @@ describe('rankCareers', () => {
 
     for (const career of CAREERS) {
       const share = (wins.get(career) ?? 0) / runs
-      expect(share, career).toBeGreaterThanOrEqual(0.1)
-      expect(share, career).toBeLessThanOrEqual(0.19)
+      // De 0,7 a 1,33 vezes a parte justa: com 7 áreas, 10% a 19%.
+      expect(share, career).toBeGreaterThanOrEqual(0.7 / CAREERS.length)
+      expect(share, career).toBeLessThanOrEqual(1.33 / CAREERS.length)
     }
   })
 
