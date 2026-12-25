@@ -95,7 +95,9 @@ export function StartScreen({ savedUsername, onStart }: StartScreenProps) {
           className={styles.mascot}
         />
         <figcaption className={styles.caption}>
-          <span className={styles.captionTitle}>As 7 áreas do teste</span>
+          <span className={styles.captionTitle}>
+            As {CAREERS.length} áreas do teste
+          </span>
           <ul className={styles.areas}>
             {CAREERS.map((career) => (
               <li key={career}>{CAREER_SHORT_NAMES[career]}</li>

@@ -1,8 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
+import { CAREER_INFO } from '../src/domain/careers'
+import { QUESTIONS } from '../src/domain/questions'
 
-const TOTAL = 30
-const CAREER_TITLE =
-  /^(Desenvolvimento Front-End|Desenvolvimento Back-End|Ciência de Dados & IA|Segurança da Informação \(Cybersecurity\)|Infraestrutura & DevOps|Desenvolvimento de Jogos|Design de UI\/UX)$/
+const TOTAL = QUESTIONS.length
+const escape = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\/]/g, (char) => `\\${char}`)
+const CAREER_TITLE = new RegExp(
+  `^(${Object.values(CAREER_INFO)
+    .map((info) => escape(info.title))
+    .join('|')})$`,
+)
 
 const progress = (page: Page, n: number) =>
   page.getByText(`Pergunta ${n} de ${TOTAL}`)
